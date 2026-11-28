@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useTransform, type MotionValue } from 'motion/react';
 import { SPIRAL_PHASES } from './spiralMotion';
 import { hero, phases } from '../site';
-import { DownloadButton } from '../releases';
+import { DownloadButton, useRelease } from '../releases';
 import { Wordmark } from '../components/brand/Wordmark';
 import { BrandIcon } from '../components/brand/BrandIcon';
 const toolIcons = [
@@ -78,6 +78,7 @@ function PhaseHeading({
 }
 
 export function Headings({ progress }: { progress: MotionValue<number> }) {
+  const { mobileDevice } = useRelease();
   const heroX = useTransform(progress, [heroPhase.exitStart, heroPhase.exitEnd], [0, -90]);
   const heroOpacity = useTransform(progress, [heroPhase.exitStart, heroPhase.exitEnd], [1, 0]);
   const heroEvents = useTransform(progress, (v) =>
@@ -110,7 +111,7 @@ export function Headings({ progress }: { progress: MotionValue<number> }) {
           <p className="hero-sub">{hero.sub}</p>
           <div className="hero-actions">
             <DownloadButton className="btn btn--solid" label={hero.primary} />
-            <a className="btn btn--ghost" href="/docs/guide">
+            <a className={mobileDevice ? 'btn btn--solid' : 'btn btn--ghost'} href="/docs/guide">
               {hero.secondary}
             </a>
           </div>

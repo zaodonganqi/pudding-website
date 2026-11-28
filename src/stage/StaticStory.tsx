@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Wordmark } from '../components/brand/Wordmark';
 import { hero, phases } from '../site';
-import { DownloadButton } from '../releases';
+import { DownloadButton, useRelease } from '../releases';
 import { FloatingVignette } from './StageVignettes';
 import { HeroCarousel } from './Headings';
 import {
@@ -45,6 +45,7 @@ function StaticCard({ kind, idx }: { kind: CardKind; idx: number }) {
  * 三段叙事纵向排列，卡片为静态 DOM。
  */
 export function StaticStory() {
+  const { mobileDevice } = useRelease();
   const chapters: { kind: CardKind; idx: number; second?: { kind: CardKind; idx: number } }[] = [
     { kind: 'chat', idx: CHAT_CARD },
     { kind: 'tools', idx: TOOLS_CARD, second: { kind: 'connection', idx: CONNECTION_CARD } },
@@ -70,7 +71,7 @@ export function StaticStory() {
             <p className="hero-sub">{hero.sub}</p>
             <div className="hero-actions">
               <DownloadButton className="btn btn--solid" label={hero.primary} />
-              <a className="btn btn--ghost" href="/docs/guide">{hero.secondary}</a>
+              <a className={mobileDevice ? 'btn btn--solid' : 'btn btn--ghost'} href="/docs/guide">{hero.secondary}</a>
             </div>
           </div>
           <HeroCarousel />

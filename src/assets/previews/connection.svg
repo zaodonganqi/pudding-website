@@ -10,7 +10,6 @@
 .voice{transform-box:fill-box;transform-origin:center;animation:voice 2.1s ease-in-out infinite}
 .stream{stroke-dasharray:35 337;animation:stream 7s linear infinite}.reverse{animation-direction:reverse}
 .orbit{transform-origin:480px 270px;animation:turn 24s linear infinite}.clock-hand{transform-origin:480px 270px;animation:turn 12s linear infinite}.pulse{animation:pulse 4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.stream{stroke-dasharray:none;opacity:.7}}
 </style>
 
 

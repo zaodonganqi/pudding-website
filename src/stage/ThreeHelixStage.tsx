@@ -141,10 +141,9 @@ type StageProps = {
   progress: MotionValue<number>;
   /** 阻尼后的进度回写，标题层与它保持逐帧同步。 */
   damped: MotionValue<number>;
-  reducedMotion: boolean;
 };
 
-export function ThreeHelixStage({ progress, damped, reducedMotion }: StageProps) {
+export function ThreeHelixStage({ progress, damped }: StageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -191,7 +190,7 @@ export function ThreeHelixStage({ progress, damped, reducedMotion }: StageProps)
 
     const updatePointerTilt = () => {
       pointerFrame = 0;
-      const canTilt = pointerActive && !compact && !reducedMotion;
+      const canTilt = pointerActive && !compact;
 
       cards.forEach((card) => {
         const rect = card.element.getBoundingClientRect();
@@ -238,7 +237,7 @@ export function ThreeHelixStage({ progress, damped, reducedMotion }: StageProps)
     };
 
     const renderAt = (rawProgress: number) => {
-      const position = reducedMotion ? 0.08 : clamp(rawProgress);
+      const position = clamp(rawProgress);
 
       world.position.x = compact ? 0 : HELIX_OFFSET_X;
       world.rotation.set(0, 0, 0);
@@ -413,7 +412,7 @@ export function ThreeHelixStage({ progress, damped, reducedMotion }: StageProps)
       });
       renderer.domElement.remove();
     };
-  }, [progress, damped, reducedMotion]);
+  }, [progress, damped]);
 
   return <div className="three-helix-stage" ref={hostRef} aria-hidden="true" />;
 }

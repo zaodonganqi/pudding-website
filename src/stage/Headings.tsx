@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
+import { AnimatePresence, motion, useTransform, type MotionValue } from 'motion/react';
 import { SPIRAL_PHASES } from './spiralMotion';
 import { hero, phases } from '../site';
 import { DownloadButton } from '../releases';
@@ -166,7 +166,6 @@ export function HeroCarousel() {
   const currentIdRef = useRef<string | null>(null); // 当前展示图 id，供入场完成回调做过期判断
   const [ready, setReady] = useState<ReadonlySet<string>>(() => new Set()); // preview 加载完成集合（按 id 去重）
   const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
-  const reduced = useReducedMotion();
   const active = ((step % toolIcons.length) + toolIcons.length) % toolIcons.length;
 
   // 挂载时预加载全部 preview：onload/complete 后再 decode，确保解码完成才标记 ready，
@@ -224,10 +223,10 @@ export function HeroCarousel() {
   const allReady = toolIcons.every((t) => ready.has(t.id));
   // 单个 setTimeout 依赖 step：手动切换即重置停留计时；重复点击当前项不影响轮转
   useEffect(() => {
-    if (reduced || !allReady || !pageVisible) return;
+    if (!allReady || !pageVisible) return;
     const timer = setTimeout(() => setStep((s) => s + 1), CAROUSEL_INTERVAL);
     return () => clearTimeout(timer);
-  }, [step, reduced, allReady, pageVisible]);
+  }, [step, allReady, pageVisible]);
 
   /** 前进到目标项（最多走三步，不往回转）。 */
   const advanceTo = (index: number) => {
@@ -260,9 +259,9 @@ export function HeroCarousel() {
               src={tool.preview}
               alt={tool.alt}
               style={{ zIndex: 2 }}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, x: 56, y: 8, scale: 0.94 }}
+              initial={{ opacity: 0, x: 56, y: 8, scale: 0.94 }}
               animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              transition={{ duration: reduced ? 0.12 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
               onAnimationComplete={() => {
                 if (currentIdRef.current !== tool.id) return; // 过期回调：不动更新的底板与转场状态
                 setTransitioning(false);

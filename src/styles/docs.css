@@ -980,9 +980,3 @@
     display: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .docsite-sidebar {
-    transition: none;
-  }
-}

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useMotionValue, useScroll } from 'motion/react';
 import { ThreeHelixStage } from './ThreeHelixStage';
 import { Headings } from './Headings';
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 import { StaticStory } from './StaticStory';
 
 /** 首屏空间不足时改用自然滚动的静态章节，保障 CTA 与轮播可达。 */
@@ -17,7 +16,6 @@ const compactViewportQuery = [
  * 标题层与 3D 逐帧同步。手机约七屏，桌面六屏滚动，加上初始画面。
  */
 export function HeroStage() {
-  const reducedMotion = usePrefersReducedMotion();
   const [compactViewport, setCompactViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia(compactViewportQuery).matches);
   useEffect(() => {
     const query = window.matchMedia(compactViewportQuery);
@@ -25,7 +23,7 @@ export function HeroStage() {
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
   }, []);
-  return reducedMotion || compactViewport ? <StaticStory /> : <AnimatedHeroStage />;
+  return compactViewport ? <StaticStory /> : <AnimatedHeroStage />;
 }
 
 function AnimatedHeroStage() {
@@ -52,7 +50,7 @@ function AnimatedHeroStage() {
   return (
     <div ref={containerRef} id="story" className="stage-scroll">
       <div className="stage-sticky">
-        <ThreeHelixStage progress={scrollYProgress} damped={damped} reducedMotion={false} />
+        <ThreeHelixStage progress={scrollYProgress} damped={damped} />
         <Headings progress={damped} />
       </div>
     </div>

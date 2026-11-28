@@ -41,7 +41,7 @@ function StaticCard({ kind, idx }: { kind: CardKind; idx: number }) {
 }
 
 /**
- * 「减少动态效果」下的可顺序阅读章节：无 sticky、无螺旋、无持续动画，
+ * 自然滚动的顺序阅读章节：无 sticky、无螺旋、无持续动画，
  * 三段叙事纵向排列，卡片为静态 DOM。
  */
 export function StaticStory() {

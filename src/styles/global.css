@@ -772,6 +772,19 @@ svg {
   margin-bottom: 12px;
 }
 
+.pillars__title a {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.16s ease;
+}
+
+.pillars__title a:hover,
+.pillars__title a:focus-visible {
+  text-decoration-color: var(--accent);
+}
+
 .pillars__note {
   font-size: 15.5px;
   color: var(--ink-2);

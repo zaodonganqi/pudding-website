@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { productVersion } from './site';
 import { currentRoute, navigationEvent } from './routing';
 import { channelReleases, type Release } from './releasePolicy';
+import { recordSiteEvent } from './site-events';
 export type { Release } from './releasePolicy';
 
 type ReleaseState = { release: Release | null; testRelease: Release | null; loading: boolean; mobileDevice: boolean };
@@ -9,7 +9,6 @@ type ReleaseState = { release: Release | null; testRelease: Release | null; load
 type NavigatorWithUAData = Navigator & { userAgentData?: { mobile?: boolean } };
 const emptyRelease = { release: null, testRelease: null };
 const ReleaseContext = createContext<ReleaseState>({ ...emptyRelease, loading: true, mobileDevice: false });
-const sessionId = Math.floor(Date.now() / 1000);
 
 export function ReleaseProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ReleaseState>({ ...emptyRelease, loading: true, mobileDevice: false });
@@ -48,16 +47,7 @@ export function downloadHref(release: Release) {
 }
 
 export function recordEvent(event: 'page_view' | 'download_click', release: Release | null) {
-  try {
-    const clientId = localStorage.getItem('sleepy-analytics-id') || crypto.randomUUID();
-    localStorage.setItem('sleepy-analytics-id', clientId);
-    const route = currentRoute().path;
-    void fetch('/api/events', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ event, clientId, version: release?.version ?? productVersion, channel: release?.channel ?? 'stable',
-        platform: 'web', sessionId, pagePath: route }),
-    }).catch(() => {});
-  } catch { /* 浏览器禁用存储时，不影响页面和下载。 */ }
+  recordSiteEvent(event, currentRoute().path, release);
 }
 
 export function DownloadButton({ className, label }: { className?: string; label?: string }) {

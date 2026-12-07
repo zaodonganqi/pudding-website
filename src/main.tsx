@@ -3,9 +3,12 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/geist';
 import './styles/global.css';
 import { App } from './App';
+import { redirectLegacyDocs } from './routing';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+if (!redirectLegacyDocs()) {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

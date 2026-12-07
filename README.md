@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/Pudding-Player/Pudding/main/assets/brand/avatar.png" width="72" alt="Pudding" />
 
-# Pudding 官网
+# 布丁工坊（Pudding）官网
 
 [Pudding](https://github.com/Pudding-Player/Pudding) 的官方网站：sleepy-doll.restless-nh3.com。
 
@@ -14,19 +14,22 @@
 
 ## 站点结构
 
-React + TypeScript + Vite。首页是滚动舞台动画；文档站由 Markdown 生成，静态发布到 `/docs` 与 `/docs/<key>`，旧的 `#/docs` 链接仍可使用。文档正文放 `src/content/docs/`，页面注册、分组、排序、路由与旧地址迁移统一在 `src/content/docs-meta.ts` 维护：新增文章只需添加 MD 文件并在该文件登记一处，构建期会校验两侧一致。
+首页使用 React、TypeScript 和 Vite。使用文档由 VitePress 从 `src/content/docs/` 里的 Markdown 生成，使用 `/docs/` 和 `/docs/<页面名>`。旧版 `#/docs` 地址会跳转到对应文档。
 
 ## 开发
 
 需要 Node.js 22.13 或更新版本：
 
 ```powershell
-npm ci
-npm run dev
-npm run build
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
+pnpm run preview
 ```
 
-`npm run build` 执行类型检查、构建资源并预渲染首页和文档到 `dist/`。
+`pnpm run dev` 同时提供首页和 VitePress 文档。`pnpm run build` 将首页、文档、错误页及站点地图生成到 `dist/`。`pnpm run preview` 从这一目录预览生产页面。
+
+新增文档时，使用 Markdown 编写正文，在 frontmatter 填写 `title` 与 `description`，再按需要加到 VitePress 侧栏。文档文件名决定访问地址。移动旧章节时在 `src/content/docs-meta.ts` 补充跳转。
 
 ## 源码位置
 
@@ -34,12 +37,13 @@ npm run build
 | --- | --- |
 | 首页与导航文案 | `src/site.ts` |
 | 文档 Markdown（全部文档正文） | `src/content/docs/` |
-| 文档注册与分组/路由/旧地址映射 | `src/content/docs-meta.ts` |
+| 文档导航、搜索、主题与页面元数据 | `src/content/docs/.vitepress/` |
+| 旧文档地址与小节跳转 | `src/content/docs-meta.ts` |
 | 顶部 4 张场景插画（SVG） | `src/assets/previews/scene-*.svg`，经 `src/stage/Headings.tsx` 引入 |
 | 通用卡 4 张插画（SVG） | `src/assets/previews/`，由 `src/stage/cards.ts` 显式 import |
 | 品牌图标与字标（PNG） | `src/components/brand/` |
 
-首页插画由源码显式引入：调整插画时替换 `src/assets/previews/` 中同名文件并重新构建。现有 SVG 为带动效的概念插画，支持减少动态效果。
+首页插画由源码显式引入。调整插画时替换 `src/assets/previews/` 中同名文件并重新构建。
 
 ## 部署与数据
 

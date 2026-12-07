@@ -182,8 +182,9 @@ export function HeroCarousel() {
         return next;
       });
     };
-    const images = toolIcons.map((t) => {
+    const images = toolIcons.map((t, index) => {
       const image = new Image();
+      image.fetchPriority = index === 0 ? 'high' : 'low';
       const loaded = () => {
         if (typeof image.decode === 'function') {
           // 已完整加载的图 decode 通常立即 resolve；个别实现会 reject，按已加载图同样放行

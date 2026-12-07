@@ -3,19 +3,24 @@ import { SiteNav } from './components/SiteNav';
 import { HeroStage } from './stage/HeroStage';
 import { Ending } from './components/Ending';
 import { SiteFooter } from './components/SiteFooter';
-import { DocsPage } from './components/DocsPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { ReleaseProvider } from './releases';
-import { currentRoute, isDocsPath, knownPaths, navigationEvent, normalizeLegacyRoute, navigateTo, resolveAnchorTarget, saveScrollPosition } from './routing';
+import {
+  currentRoute,
+  navigationEvent,
+  navigateTo,
+  redirectLegacyDocs,
+  resolveAnchorTarget,
+  saveScrollPosition,
+} from './routing';
 import { updateSeo } from './seo';
 
 export function App({ initialPath = '/' }: { initialPath?: string }) {
   const [route, setRoute] = useState(() => currentRoute(initialPath));
   const scrollRestore = useRef<{ x: number; y: number } | null>(null);
-  const docs = isDocsPath(route.path);
   useEffect(() => {
     const update = (event?: Event) => {
-      normalizeLegacyRoute();
+      if (redirectLegacyDocs()) return;
       const next = currentRoute();
       setRoute(previous => {
         if (previous.path === next.path && previous.anchor === next.anchor) return previous;
@@ -32,8 +37,7 @@ export function App({ initialPath = '/' }: { initialPath?: string }) {
       const target = new URL(anchor.href, location.href);
       const path = target.pathname.replace(/\/+$/, '') || '/';
       if (target.origin !== location.origin) return;
-      // /docs 前缀全部走站内路由（未知文档页由 DocsPage 显示未找到），其余只拦已知页。
-      if (!knownPaths.includes(path) && !isDocsPath(path)) return;
+      if (path !== '/') return;
       event.preventDefault();
       navigateTo(path + target.search + target.hash);
     };
@@ -66,9 +70,7 @@ export function App({ initialPath = '/' }: { initialPath?: string }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [route]);
-  return <ReleaseProvider>{docs ? (
-    <DocsPage path={route.path} />
-  ) : route.path === '/' ? (
+  return <ReleaseProvider>{route.path === '/' ? (
     <div id="top">
       <SiteNav />
       <main><HeroStage /><Ending /></main>

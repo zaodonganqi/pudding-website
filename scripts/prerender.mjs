@@ -1,7 +1,7 @@
 import { createServer } from 'vite';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -10,7 +10,7 @@ const cachePath = resolve(root, 'target/tmp/prerender');
 let server;
 try {
   server = await createServer({ root, cacheDir: cachePath, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
-  const { renderPage, seoHead, sitemap, siteOrigin, knownPaths } = await server.ssrLoadModule('/src/prerender.tsx');
+  const { renderPage, seoHead, siteOrigin } = await server.ssrLoadModule('/src/prerender.tsx');
   const template = await readFile(join(root, 'dist/index.html'), 'utf8');
   if (!template.includes('<!-- site-seo:start -->') || !template.includes('<div id="root"></div>')) throw Error('Prerender template markers are missing');
   const manifest = JSON.parse(await readFile(join(root, 'dist/.vite/manifest.json'), 'utf8'));
@@ -24,23 +24,20 @@ try {
     .sort((a, b) => b[0].length - a[0].length)
     .map(([key, entry]) => [`/${key}`, `/${entry.file}`]);
   const rewriteAssetUrls = (html) => assetRewrites.reduce((out, [from, to]) => out.replaceAll(from, to), html);
-  // 错误页输出为 dist/404.html：Vercel 对未匹配的静态路径返回它作为 404，
-  // 不进 sitemap（knownPaths 之外），无需再生成 docs 专属 not-found 目录。
-  for (const path of [...knownPaths, '/404']) {
+  // 首页和通用错误页共用 React 壳，文档及站点地图由 VitePress 从 Markdown 生成。
+  for (const path of ['/', '/404']) {
     const html = template
       .replace(/<!-- site-seo:start -->[\s\S]*?<!-- site-seo:end -->/, seoHead(path, siteOrigin + imagePath))
       .replace('<div id="root"></div>', `<div id="root">${rewriteAssetUrls(renderPage(path))}</div>`);
     if (path === '/404') {
       if (!html.includes('noindex')) throw Error('Expected noindex on the 404 page');
-    } else if ((html.match(/rel="canonical"/g) ?? []).length !== 1 || !html.includes(`href="${siteOrigin}${path}"`)) {
-      throw Error(`Canonical mismatch on ${path}`);
+    } else if ((html.match(/rel="canonical"/g) ?? []).length !== 1 || !html.includes(`href="${siteOrigin}/"`)) {
+      throw Error('Canonical mismatch on the home page');
     }
-    const output = path === '/' ? join(root, 'dist/index.html') : path === '/404' ? join(root, 'dist/404.html') : join(root, 'dist', path.slice(1), 'index.html');
-    await mkdir(dirname(output), { recursive: true });
+    const output = join(root, 'dist', path === '/' ? 'index.html' : '404.html');
     await writeFile(output, html, 'utf8');
   }
-  await writeFile(join(root, 'dist/sitemap.xml'), sitemap(), 'utf8');
-  console.log(`Prerendered ${knownPaths.length} pages plus dist/404.html with metadata and existing page content.`);
+  console.log('Prerendered the Pudding home and 404 pages.');
 } finally {
   await server?.close();
   if (process.platform === 'win32' && existsSync(cachePath)) {

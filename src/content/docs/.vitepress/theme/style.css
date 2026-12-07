@@ -1,0 +1,124 @@
+/* 仅衔接 VitePress 生成的正文与官网原有文档样式。 */
+
+:root {
+  --vp-code-copy-code-border-color: var(--docs-border);
+  --vp-code-copy-code-bg: var(--docs-subtle);
+  --vp-code-copy-code-hover-bg: var(--docs-hover);
+}
+
+html, body {
+  background: var(--docs-surface);
+}
+
+html, .docsite-sidebar, .docsite-search__results, .docsite-prose pre {
+  scrollbar-color: var(--docs-border-strong) transparent;
+}
+
+.docsite {
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+.docsite-prose h1 {
+  margin: 0 0 10px;
+  font-size: clamp(30px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* VitePress 搜索用这些锚点切分正文，目录入口沿用 Pudding 的本页目录。 */
+.docsite-prose .header-anchor {
+  display: none;
+}
+
+.docsite-prose .custom-block {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--scene);
+  color: var(--ink);
+}
+
+.docsite-prose .custom-block-title {
+  margin: 0 0 4px;
+  font-weight: 650;
+}
+
+.docsite-prose .custom-block p:last-child {
+  margin-bottom: 0;
+}
+
+.docsite .docsite-prose .custom-block a {
+  color: var(--docsite-link);
+}
+
+.docsite-prose [class*='language-'] {
+  position: relative;
+}
+
+.docsite-prose [class*='language-'] .lang {
+  position: absolute;
+  right: 16px;
+  top: 9px;
+  color: var(--ink-3);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.docsite-prose [class*='language-'] > button.copy {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--docs-border);
+  border-radius: 8px;
+  background: var(--docs-subtle) var(--vp-icon-copy) center / 17px no-repeat;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.docsite-prose [class*='language-']:hover > button.copy,
+.docsite-prose [class*='language-'] > button.copy:focus-visible,
+.docsite-prose [class*='language-'] > button.copy.copied {
+  opacity: 1;
+}
+
+.docsite-prose [class*='language-'] > button.copy:hover {
+  background-color: var(--docs-hover);
+}
+
+.docsite-prose [class*='language-'] > button.copy.copied {
+  background-image: var(--vp-icon-copied);
+}
+
+.docsite-prose [class*='language-']:hover > .lang,
+.docsite-prose [class*='language-']:focus-within > .lang {
+  opacity: 0;
+}
+
+.dark .docsite-prose pre.shiki span {
+  color: var(--shiki-dark, currentColor);
+}
+
+.docsite-article {
+  animation: doc-page-enter 160ms ease-out both;
+}
+
+.doc-overlay-enter-active,
+.doc-overlay-leave-active {
+  transition: opacity 160ms ease-out;
+}
+
+.doc-overlay-enter-from,
+.doc-overlay-leave-to {
+  opacity: 0;
+}
+
+@keyframes doc-page-enter {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}

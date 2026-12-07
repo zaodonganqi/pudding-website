@@ -1,62 +1,82 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { docsMeta } from './src/content/docs-meta.ts';
 
-/**
- * 官网构建配置。
- *
- * 站点部署在域名根路径；资源使用绝对路径，文档的独立地址也能正确加载资源，
- * 不依赖服务器端路由回退之外的基础路径约定。
- *
- * 文档路由从 src/content/docs-meta.ts 派生（纯数据模块，可被配置安全引用）；
- * 正常文档路径由预渲染目录的 index.html 直接提供（本地 preview 中间件做
- * 尾斜杠与 /index.html 的正规化），未知 /docs 地址以 404 状态返回 dist/404.html，
- * 与 Vercel 对未匹配静态路径的 SSG 404 行为一致。
- */
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+import { createServer as createDocsServer } from 'vitepress';
 
-const docPaths = docsMeta.map(meta => meta.path);
-const notFoundPage = fileURLToPath(new URL('./dist/404.html', import.meta.url));
+import { docsBase, isDocsPath } from './src/content/docs-meta.ts';
+
+const docsRoot = fileURLToPath(new URL('./src/content/docs/', import.meta.url));
+const dist = fileURLToPath(new URL('./dist/', import.meta.url));
+const previewOrigin = 'http://127.0.0.1';
+
+/** 开发时把 VitePress 挂到同一站点的文档前缀，生产构建由 Vercel 提供静态文件。 */
+function docsMiddleware(): Plugin {
+  return {
+    name: 'pudding-docs',
+    async configureServer(server) {
+      const httpServer = server.httpServer;
+      if (!httpServer) return;
+
+      const fonts = realpathSync(fileURLToPath(
+        new URL('./node_modules/@fontsource-variable/geist/files', import.meta.url),
+      ));
+      const docs = await createDocsServer(docsRoot, {
+        middlewareMode: true,
+        hmr: { server: httpServer, path: 'docs-hmr' },
+        fs: { allow: [server.config.root, fonts] },
+      });
+
+      server.middlewares.use((request, response, next) => {
+        const { pathname, search } = new URL(request.url ?? '/', previewOrigin);
+        if (pathname === '/docs/overview') {
+          response.writeHead(308, { Location: docsBase + search }).end();
+          return;
+        }
+        if (isDocsPath(pathname)) docs.middlewares(request, response, next);
+        else next();
+      });
+      httpServer.once('close', () => { void docs.close(); });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const { pathname, search } = new URL(request.url ?? '/', previewOrigin);
+        if (!isDocsPath(pathname)) return next();
+        if (pathname === '/docs' || pathname === '/docs/overview') {
+          response.writeHead(308, { Location: docsBase + search }).end();
+          return;
+        }
+
+        const filePath = pathname === docsBase
+          ? docsBase + 'index.html'
+          : pathname.replace(/\/$/, '').replace(/(?:\.html)?$/, '.html');
+        if (pathname.startsWith('/docs/assets/') || pathname === '/docs/hashmap.json'
+          || pathname === '/docs/vp-icons.css') {
+          return next();
+        }
+        if (/^\/docs\/(?:[\w-]+\/)*[\w-]+\.html$/.test(filePath)
+          && filePath !== '/docs/404.html' && existsSync(join(dist, filePath))) {
+          request.url = filePath + search;
+          return next();
+        }
+
+        const notFound = join(dist, 'docs/404.html');
+        response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        response.end(readFileSync(existsSync(notFound) ? notFound : join(dist, '404.html'), 'utf8'));
+      });
+    },
+  };
+}
 
 export default defineConfig({
   base: '/',
   build: {
-    // 生成 dist/.vite/manifest.json，供预渲染脚本把 /src/ 开发资源 URL 映射为带哈希的产物路径。
+    // 预渲染用它将首页中的开发资源地址换成实际产物地址。
     manifest: true,
   },
-  plugins: [react(), {
-    name: 'development-sitemap',
-    configurePreviewServer(server) {
-      let notFoundHtml: string | null = null;
-      server.middlewares.use((request, response, next) => {
-        const [path, query] = (request.url ?? '/').split('?');
-        // 尾斜杠与直接 /index.html 请求都正规化到元数据里的路径再匹配。
-        const clean = path.replace(/\/index\.html$/, '').replace(/\/+$/, '');
-        // 精确 /docs 或 /docs/ 前缀；/docsanything 不是文档路由，不在此处理。
-        if (clean !== '/docs' && !clean.startsWith('/docs/')) return next();
-        if (docPaths.includes(clean)) {
-          request.url = clean + '/index.html' + (query ? `?${query}` : '');
-          return next();
-        }
-        // 未知文档地址：直接以 404 结束响应，不再交给 sirv（它会改成 200 回首页）。
-        try { notFoundHtml ??= readFileSync(notFoundPage, 'utf8'); } catch { notFoundHtml = null; }
-        response.statusCode = 404;
-        response.setHeader('Content-Type', 'text/html; charset=utf-8');
-        response.end(notFoundHtml ?? '<!doctype html><title>404</title><p>页面未找到</p>');
-      });
-    },
-    configureServer(server) {
-      server.middlewares.use(async (request, response, next) => {
-        if (request.url?.split('?')[0] !== '/sitemap.xml') return next();
-        try {
-          const { sitemap } = await server.ssrLoadModule('/src/seo.ts');
-          response.setHeader('Content-Type', 'application/xml; charset=utf-8');
-          response.end(sitemap());
-        } catch (error) { next(error as Error); }
-      });
-    },
-  }],
+  plugins: [react(), docsMiddleware()],
   server: {
     proxy: {
       '/api': { target: 'https://sleepy-doll-api.restless-nh3.com', changeOrigin: true },

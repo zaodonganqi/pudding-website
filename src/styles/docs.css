@@ -1,26 +1,55 @@
-/* ============================================================
-   文档站（docsite-*）：常规 Markdown 文档布局。
-   自带浅/深两套 token，只作用于 .docsite 子树（含复用的页脚），
-   不改全局样式；深色 token 在 data-docs-theme="dark" 与系统深色
-   （未显式选浅色）两条路径下各写一份，需同步维护。
-   ============================================================ */
+/* 文档布局沿用官网。配色取自 Pudding UI 的浅色与深色主题。 */
+
+:root {
+  --docs-surface: #fff;
+  --docs-sidebar: #f7f7f7;
+  --docs-subtle: #fafafa;
+  --docs-hover: #ececec;
+  --docs-selected: #dcdcdc;
+  --docs-text: #202020;
+  --docs-secondary: #555;
+  --docs-muted: #6b6b6b;
+  --docs-border: #e9e9e9;
+  --docs-border-strong: #cecece;
+  --docs-accent: #fa7924;
+  --docs-shadow: 0 8px 30px #0000000c, 0 1px 4px #00000006;
+}
+
+:root.dark {
+  --docs-surface: #1b1b1b;
+  --docs-sidebar: #151515;
+  --docs-subtle: #222;
+  --docs-hover: #262626;
+  --docs-selected: #3d3d3d;
+  --docs-text: #e9e9e9;
+  --docs-secondary: #b4b4b4;
+  --docs-muted: #a0a0a0;
+  --docs-border: #303030;
+  --docs-border-strong: #494949;
+  --docs-shadow: 0 8px 30px #0004, 0 1px 4px #0004;
+}
 
 .docsite {
-  /* 浅色（暖白编辑式，与首页同源） */
-  --page: #fff9f1;
-  --scene: #f6efe2;
-  --ink: #242426;
-  --ink-2: #706c66;
-  --ink-3: #746d62;
-  --hairline: rgba(21, 21, 21, 0.08);
-  --accent: #ff7a20;
-  --docsite-header-bg: rgba(255, 249, 241, 0.88);
-  --docsite-card: #fffdf8;
-  --docsite-code-bg: #f3ecdd;
-  --docsite-code-ink: #4b463d;
-  --docsite-quote-bg: rgba(255, 122, 32, 0.06);
-  --docsite-backdrop: rgba(36, 36, 38, 0.32);
-  --docsite-shadow: 0 18px 44px rgba(21, 21, 21, 0.16);
+  --page: var(--docs-surface);
+  --scene: var(--docs-sidebar);
+  --ink: var(--docs-text);
+  --ink-2: var(--docs-secondary);
+  --ink-3: var(--docs-muted);
+  --hairline: var(--docs-border);
+  --accent: var(--docs-accent);
+  --docsite-link: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  --vp-c-brand-1: var(--docsite-link);
+  --vp-c-brand-2: var(--accent);
+  --vp-c-brand-3: var(--accent);
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink-2);
+  --docsite-header-bg: color-mix(in srgb, var(--docs-surface) 88%, transparent);
+  --docsite-card: var(--docs-subtle);
+  --docsite-code-bg: var(--docs-subtle);
+  --docsite-code-ink: var(--docs-text);
+  --docsite-quote-bg: var(--docs-subtle);
+  --docsite-backdrop: #0005;
+  --docsite-shadow: var(--docs-shadow);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -28,38 +57,8 @@
   color: var(--ink);
 }
 
-.docsite[data-docs-theme='dark'] {
-  --page: #17150f;
-  --scene: #201d15;
-  --ink: #ece6da;
-  --ink-2: #b3ab98;
-  --ink-3: #aaa18f;
-  --hairline: rgba(236, 230, 218, 0.1);
-  --docsite-header-bg: rgba(23, 21, 15, 0.86);
-  --docsite-card: #201d15;
-  --docsite-code-bg: #26221a;
-  --docsite-code-ink: #d8d1c0;
-  --docsite-quote-bg: rgba(255, 138, 43, 0.1);
-  --docsite-backdrop: rgba(0, 0, 0, 0.5);
-  --docsite-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
-}
-
-@media (prefers-color-scheme: dark) {
-  .docsite:not([data-docs-theme='light']):not([data-docs-theme='dark']) {
-    --page: #17150f;
-    --scene: #201d15;
-    --ink: #ece6da;
-    --ink-2: #b3ab98;
-    --ink-3: #aaa18f;
-    --hairline: rgba(236, 230, 218, 0.1);
-    --docsite-header-bg: rgba(23, 21, 15, 0.86);
-    --docsite-card: #201d15;
-    --docsite-code-bg: #26221a;
-    --docsite-code-ink: #d8d1c0;
-    --docsite-quote-bg: rgba(255, 138, 43, 0.1);
-    --docsite-backdrop: rgba(0, 0, 0, 0.5);
-    --docsite-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
-  }
+.dark .docsite {
+  --docsite-link: var(--accent);
 }
 
 .docsite :focus-visible {
@@ -421,6 +420,7 @@
   padding: 0;
   background: none;
   color: var(--docsite-code-ink);
+  font-family: var(--vp-font-family-mono);
   font-size: 14px;
 }
 
@@ -460,7 +460,7 @@
 }
 
 .docsite-prose a {
-  color: var(--accent);
+  color: var(--docsite-link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-underline-offset: 3px;
@@ -546,6 +546,7 @@
 
 .docsite-pager__link--next {
   text-align: right;
+  align-items: flex-end;
 }
 
 .docsite-pager__hint {

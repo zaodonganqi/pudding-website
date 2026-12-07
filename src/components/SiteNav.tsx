@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -127,8 +127,8 @@ export function SiteNav() {
       animate={{ height: compact ? 62 : 74 }}
       transition={{ duration: 0.28, ease: EASE }}
       onPointerLeave={() => setOpenDirectory(null)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenDirectory(null);
+      onBlur={(event: FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpenDirectory(null);
       }}
     >
       <div className="nav__inner">

@@ -31,7 +31,7 @@ export function Ending() {
       <section className="pillars">
         {pillars.map((p) => (
           <div key={p.id} id={p.id} className="pillars__col">
-            <h3 className="pillars__title">{p.title}</h3>
+          <h3 className="pillars__title">{p.href ? <a href={p.href}>{p.title}</a> : p.title}</h3>
             <p className="pillars__note">{p.note}</p>
           </div>
         ))}

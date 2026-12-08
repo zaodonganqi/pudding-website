@@ -153,9 +153,7 @@
   transition: none;
 }
 
-@media (max-width: 760px) {
-  .static-card.static-card--demo {
-    aspect-ratio: auto;
-    height: clamp(430px, 70svh, 580px);
-  }
+.static-card.static-card--demo {
+  aspect-ratio: auto;
+  height: clamp(590px, 66svh, 640px);
 }

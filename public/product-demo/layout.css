@@ -1,0 +1,11 @@
+@media (max-height: 640px) {
+  /* 空间紧凑时让侧栏统一滚动，对话区保留完整行高。 */
+  .app-sidebar {
+    overflow-y: auto;
+  }
+
+  .app-sidebar .app-conversations {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+}

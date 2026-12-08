@@ -113,7 +113,11 @@ type ExtractTarget = {
   ry: number;
   rz: number;
   scale: number;
+  height?: number;
 };
+
+const CARD_HEIGHT = 540;
+const DEMO_GAP = 24;
 
 type StageProps = {
   progress: MotionValue<number>;
@@ -195,9 +199,11 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
     let viewportWidth = 1;
     let viewportHeight = 1;
     let sideProofStart = 0;
+    let toolsProofTop = 0;
     const sideCopy = host.parentElement!.querySelectorAll<HTMLElement>(
       '.phase-heading--side .phase-heading__body, .phase-heading--top .phase-heading__body',
     );
+    const toolsHeading = host.parentElement!.querySelector<HTMLElement>('.phase-heading--center');
     let targetProgress = progress.get();
     let renderedProgress = targetProgress;
     let animationFrame = 0;
@@ -266,16 +272,25 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
       const rosterFocus = extractionAmount('timeline', position);
       const sceneFocus = Math.max(chatFocus, toolsFocus, rosterFocus);
       let settledDemo: CardRecord | null = null;
+      const pixelsAt = (z: number) =>
+        viewportHeight / (2 * (camera.position.z - z) * Math.tan(camera.fov * Math.PI / 360));
+      const fitDemo = (x: number, y: number, z: number, scale: number, top: number): ExtractTarget => {
+        const pixelsPerUnit = pixelsAt(z);
+        const bottom = viewportHeight * .94;
+        const minimumTop = Math.min(top, bottom - 1);
+        const height = Math.min(620, Math.max(560, viewportHeight * .62), bottom - minimumTop);
+        const center = clamp(viewportHeight / 2 - y * pixelsPerUnit, minimumTop + height / 2, bottom - height / 2);
+        // 独立增加卡面的纵向尺寸。iframe 仍直接使用最终卡面尺寸，不缩放产品 UI。
+        return { x, y: (viewportHeight / 2 - center) / pixelsPerUnit, z, rx: 0, ry: 0, rz: 0, scale, height: height / (scale * pixelsPerUnit) };
+      };
       const sideTarget = (z: number, y: number, preferredScale: number): ExtractTarget => {
-        const pixelsPerUnit = viewportHeight / (2 * (camera.position.z - z) * Math.tan(camera.fov * Math.PI / 360));
+        const pixelsPerUnit = pixelsAt(z);
         const right = viewportWidth * .94;
         const width = Math.max(1, right - sideProofStart);
         const center = sideProofStart + width / 2;
-        return {
-          x: (center - viewportWidth / 2) / pixelsPerUnit - HELIX_OFFSET_X,
-          y, z, rx: 0, ry: 0, rz: 0,
-          scale: Math.min(preferredScale, width / (960 * pixelsPerUnit)),
-        };
+        const x = (center - viewportWidth / 2) / pixelsPerUnit - HELIX_OFFSET_X;
+        const scale = Math.min(preferredScale, width / (960 * pixelsPerUnit));
+        return fitDemo(x, y, z, scale, viewportHeight * .09);
       };
 
       cards.forEach((card) => {
@@ -314,7 +329,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
           : sideTarget(10.15, -0.12, 0.0045);
         const toolsTarget: ExtractTarget = compact
           ? { x: 0, y: compactY(20.2, toolsCenter), z: 20.2, rx: 0, ry: 0, rz: 0, scale: compactScale(20.2, toolsHeight * 960 / 540) }
-          : { x: -5.8, y: -1.05, z: 10.35, rx: 0, ry: 0, rz: 0, scale: .0045 };
+          : fitDemo(-HELIX_OFFSET_X, -1.05, 10.35, .0045, toolsProofTop);
         const timelineTarget: ExtractTarget = compact
           ? { x: 0, y: compactY(20.25, (headingBottom + parcelBottom) / 2), z: 20.25, rx: 0, ry: 0, rz: 0, scale: compactScale(20.25, timelineWidth) }
           : sideTarget(10.2, 0.2, 0.0042);
@@ -336,6 +351,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
           mix(base.rz, target.rz, pull),
         );
         card.object.scale.setScalar(mix(CARD_SCALE, target.scale, pull));
+        if (phase) card.element.style.height = `${mix(CARD_HEIGHT, target.height ?? CARD_HEIGHT, pull)}px`;
 
         const depth = (Math.cos(base.theta) + 1) / 2;
         const focusStrength = smoothstep(0, 0.22, pull);
@@ -400,7 +416,8 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
       viewportHeight = height;
       compact = width < 760 || (width <= 1080 && height >= width);
       const stageLeft = host.getBoundingClientRect().left;
-      sideProofStart = Math.max(width * .39, ...Array.from(sideCopy, copy => copy.getBoundingClientRect().right - stageLeft + 24));
+      sideProofStart = Math.max(width * .39, ...Array.from(sideCopy, copy => copy.getBoundingClientRect().right - stageLeft + DEMO_GAP));
+      toolsProofTop = toolsHeading ? toolsHeading.offsetTop + toolsHeading.offsetHeight + DEMO_GAP : height * .36;
       renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.fov = compact ? 46 : 38;
@@ -413,6 +430,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
     sideCopy.forEach(copy => resizeObserver.observe(copy));
+    if (toolsHeading) resizeObserver.observe(toolsHeading);
     const unsubscribe = progress.on('change', scheduleRender);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('blur', clearPointerTilt);

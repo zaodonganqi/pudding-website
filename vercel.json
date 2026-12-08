@@ -8,6 +8,11 @@
       "source": "/docs/overview",
       "destination": "/docs/",
       "permanent": true
+    },
+    {
+      "source": "/docs/chat",
+      "destination": "/docs/guide",
+      "permanent": true
     }
   ],
   "rewrites": [

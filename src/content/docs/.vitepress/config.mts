@@ -49,20 +49,19 @@ export default defineConfig({
         text: '开始使用',
         items: [
           { text: '文档总览', link: '/' },
-          { text: '安装与配置', link: '/guide' },
+          { text: '快速上手', link: '/guide' },
           { text: '连接工具', link: '/connections' },
         ],
       },
       {
-        text: '功能指南',
+        text: '功能说明',
         items: [
-          { text: '对话与审批', link: '/chat' },
           { text: '快捷任务', link: '/quick-tasks' },
           { text: '定时任务', link: '/scheduled-tasks' },
         ],
       },
       {
-        text: '帮助与项目',
+        text: '帮助与开发',
         items: [
           { text: '故障排查', link: '/faq' },
           { text: '更新日志', link: '/changelog' },

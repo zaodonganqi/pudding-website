@@ -5,17 +5,15 @@ description: 从插件目录、清单和 SKILL.md 开始，在 Pudding 导入并
 
 # 插件开发
 
-每个插件都是一个文件夹，内有描述插件的清单。插件可以附带技能，也可以定义 Pudding 能调用的工具。下面以一个会议助手为例，先完成导入，再接入本机接口。
+每个插件是一个独立文件夹，核心由插件清单和可选的技能/工具组成。下面以一个会议助手为例，先跑通目录导入和 `SKILL.md` 技能，再接入本地 HTTP 工具与 MCP。
 
 ::: tip 版本说明
-
-以下步骤使用 Pudding 0.3.0 支持的版本 1 清单。使用新版构建时，可以在做完示例后看[新版入口](#接入-mcp-或新版清单)。
-
+以下示例使用 Pudding 0.3.0 支持的版本 1 清单。使用支持新版清单的构建时，可参考文末的[接入 MCP 或新版清单](#接入-mcp-或新版清单)。
 :::
 
 ## 1. 基本项目配置 {#创建插件目录}
 
-先按下面的结构创建目录。清单和技能文件都使用 UTF-8 编码。
+按下面的结构建好目录，清单和技能文件统一用 `UTF-8` 编码：
 
 ```text
 meeting-notes/
@@ -28,7 +26,7 @@ meeting-notes/
 
 ### 1.1 填写清单 {#填写清单}
 
-打开 `.pudding-plugin/plugin.json`，填入插件标识、名称、版本以及技能目录。插件更新时请保留原来的 `id`。
+在 `.pudding-plugin/plugin.json` 中填写标识、名称、版本和技能目录。**后续更新插件时请保留同一个 `id`**：
 
 ```json
 {
@@ -41,12 +39,12 @@ meeting-notes/
 }
 ```
 
-- `name` 是插件列表里显示的名称，`id` 是安装和更新时使用的标识。
-- `skills` 指向插件目录下的技能目录。可以在该目录下放多个技能，每个技能单独建一个文件夹。
+- `name` 显示在插件列表里，`id` 用于识别安装和覆盖更新。
+- `skills` 指向存放技能的目录，下面可以放多个技能文件夹，每个技能一个目录。
 
 ### 1.2 编写技能 {#编写技能}
 
-在 `skills/meeting-notes/SKILL.md` 中填写技能描述和操作步骤。`description` 说明什么情况下使用这个技能，正文写模型要执行的步骤。
+在 `skills/meeting-notes/SKILL.md` 中声明适用场景和具体执行步骤。`description` 决定模型什么时候选用它，正文写清楚要输出什么格式：
 
 ```markdown
 ---
@@ -64,23 +62,21 @@ description: 当用户要求从会议记录提取待办、负责人或截止时�
 
 ## 2. 导入并验证 {#导入并验证}
 
-1. 在 Pudding 依次点击`工具与扩展 → 插件 → 导入插件`。
-2. 在弹出的界面选择外层 `meeting-notes` 文件夹。导入后，到插件列表打开`会议助手`的开关。
-3. 新建对话，发送「用会议待办技能整理这段记录：小林周四发纪要，小周负责确认下一次会议的时间」。
-4. 核对回复里是否出现「会后行动表」，检查没有给小周补上原文里没有的截止时间。
+1. 在 Pudding 依次打开`工具与扩展 → 插件 → 导入插件`，选择外层 `meeting-notes` 文件夹，然后在插件列表打开`会议助手`开关。
+2. 在对话里发一段包含人员和事项的会议记录让它整理，确认回复按 `SKILL.md` 输出了「会后行动表」，且没有擅自编造原文未写的截止时间。
 
-要更新已导入的插件，先停用旧版，再导入同一 ID 的新版目录并启用。
+更新已导入的插件时，先停用旧版，再导入同 `id` 的新版目录并重新启用。
 
 ## 3. 给插件添加工具 {#给插件添加工具}
 
-需要让模型查询数据时，可以先写一个接口，再在插件清单里登记。本节以查询会议短语为例。
+需要让模型读取外部数据或触发本机操作时，可以写一个接口再登记到插件清单。下面以查询会议短语的本地 HTTP 接口为例。
 
 ### 3.1 编写 HTTP 接口 {#写一个本机接口}
 
-在 `meeting-notes` 下新建 `server.mjs`。以下接口监听本机 `4381` 端口。
+在 `meeting-notes` 目录下新建 `server.mjs`，监听本机 `4381` 端口：
 
-- **参数** `key` 为短语名称，可填 `greeting` 或 `closing`。
-- **返回值** 查询成功时返回包含 `text` 的 JSON 对象。名称无效时返回 HTTP 400。
+- **参数** `key`：短语名称，支持 `greeting` 或 `closing`。
+- **返回值**：成功时返回带 `text` 字段的 JSON；参数无效返回 HTTP 400。
 
 ```js
 import { createServer } from "node:http";
@@ -107,15 +103,15 @@ createServer((request, response) => {
 }).listen(4381, "127.0.0.1");
 ```
 
-运行前请确保本机装有 Node.js 和 pnpm。在插件目录打开终端，运行下面的命令。调试期间保留这个终端。
+确保本机装有 Node.js，在插件目录打开终端运行服务，调试期间保持终端开启：
 
 ```powershell
-pnpm exec node server.mjs
+node server.mjs
 ```
 
 ### 3.2 登记工具 {#登记工具}
 
-在清单的顶层加上 `httpTools`，保留原有的 `id`、`version` 和 `skills`。
+在 `plugin.json` 顶层补充 `httpTools`（保留原有的 `id`、`version`、`skills` 等字段）：
 
 ```json
 {
@@ -152,23 +148,23 @@ pnpm exec node server.mjs
 }
 ```
 
-保存后，先停用旧插件，再导入并启用改好的目录。让 Pudding「调用会议助手的工具查询 closing 短语」。点击对话里的`用时`，核对查询参数是不是 `key=closing`，以及接口返回的短语。
+保存后停用旧插件，重新导入目录并启用。在对话里让它调用会议助手查询 `closing` 短语，展开回复旁的`用时`，即可看到实际传参是否为 `key=closing` 以及接口返回值。
 
-::: tip 按操作的实际效果声明工具
-示例只读取固定数据，所以可以声明 `readOnly` 和 `concurrencySafe`。会写入文件、修改配置或发起任务的接口，按写入操作声明，让宿主按相应的审批规则执行。
+::: tip 按实际影响声明工具权限
+示例只读取固定数据，所以可以标为 `readOnly` 和 `concurrencySafe`。涉及写文件、改配置或发起任务的接口，务必按写入操作声明，让宿主走对应的审批流程。
 :::
 
 ## 接入 MCP 或新版清单
 
-已有 MCP 服务时，可以在版本 1 清单中使用 `mcpServers`。服务需要实现 MCP 的工具发现和调用接口。通过 stdio 接入时，协议消息走标准输出，日志写到标准错误。 [0.3.0 插件格式与 MCP 配置](https://github.com/Pudding-Player/Pudding/blob/v0.3.0/docs/extensions.md#plugin-%E6%B8%85%E5%8D%95)
+已有 MCP 服务时，可以在版本 1 清单中配置 `mcpServers`，服务需实现标准的工具发现和调用接口。通过 stdio 接入时，协议消息走标准输出（stdout），日志写到标准错误（stderr）。字段细节见 [0.3.0 插件格式与 MCP 配置](https://github.com/Pudding-Player/Pudding/blob/v0.3.0/docs/extensions.md#plugin-%E6%B8%85%E5%8D%95)。
 
-支持版本 2 清单的构建可以改用 `.pudding-plugin/manifest.json`，并用 `entry.run` 指向运行入口。
+支持版本 2 清单的构建可以改用 `.pudding-plugin/manifest.json`，并通过 `entry.run` 指定入口：
 
 | `entry.run` | 接入方式 |
 | --- | --- |
-| `./my-plugin.exe` | 运行插件目录里的程序，用 stdio 接入 MCP。 |
-| `my-mcp-server` | 从系统 PATH 启动 MCP 程序，可在 `entry.args` 传参数。 |
+| `./my-plugin.exe` | 运行插件目录内的可执行文件，通过 stdio 接入 MCP。 |
+| `my-mcp-server` | 从系统 PATH 启动 MCP 程序，可通过 `entry.args` 传参。 |
 | `http://127.0.0.1:4382/mcp` | 连接使用 Streamable HTTP 的 MCP 服务。 |
 | `./my_plugin.dll` | 加载与 Pudding 架构一致的 Windows DLL，入口为 `pudding_plugin_v1`。 |
 
-仍要支持 0.3.0 时，保留版本 1 示例所用的清单。原生 DLL 与传输协议的字段以所使用构建的扩展文档为准。
+仍需兼容 0.3.0 时沿用版本 1 清单；原生 DLL 与传输协议的具体字段以对应版本的扩展文档为准。

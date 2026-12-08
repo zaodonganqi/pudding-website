@@ -22,17 +22,7 @@ export const navEntries: NavEntry[] = [
       { label: '技能与插件', href: '/docs/connections#技能与插件' },
     ],
   } },
-  { label: '文档', href: '/docs/', directory: {
-    title: '帮助文档', note: '配置、操作与问题排查', items: [
-      { label: '安装与配置', href: '/docs/guide' },
-      { label: '连接工具', href: '/docs/connections' },
-      { label: '快捷任务', href: '/docs/quick-tasks' },
-      { label: '定时任务', href: '/docs/scheduled-tasks' },
-      { label: '故障排查', href: '/docs/faq' },
-      { label: '更新日志', href: '/docs/changelog' },
-      { label: '插件开发', href: '/docs/plugin-development' },
-    ],
-  } },
+  { label: '文档', href: '/docs/' },
 ];
 
 export const hero = {

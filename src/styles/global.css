@@ -1519,12 +1519,22 @@ svg {
 }
 /* 手机：文案单列，大图满宽不隐藏，轨道环换为一行缩略按钮 */
 @media (max-width: 760px) {
+  .static-hero {
+    min-height: calc(100svh - 74px);
+    display: flex;
+    align-items: center;
+  }
   .hero-layout {
-    gap: 24px;
-    padding-top: clamp(84px, 12vh, 110px);
-    padding-left: 20px;
-    padding-right: 20px;
+    gap: 22px;
+    padding-top: clamp(78px, 11svh, 100px);
+    padding-left: 16px;
+    padding-right: 16px;
     padding-bottom: 32px;
+  }
+  .hero-eyebrow,
+  .hero-sub,
+  .hero-actions {
+    padding-left: 0;
   }
   .hero-copy {
     grid-template-columns: minmax(0, 1fr);
@@ -1542,8 +1552,16 @@ svg {
     justify-self: center;
   }
   .hero-carousel__orbit { display: none; }
-  .static-story { padding-inline: 0; }
-  .static-story__chapter { padding-inline: 6vw; }
+  .static-story {
+    padding-inline: 0;
+    padding-bottom: 48px;
+    gap: clamp(56px, 9svh, 96px);
+  }
+  .static-story__chapter { padding-inline: 16px; }
+  .static-story__text .phase-heading__title {
+    font-size: clamp(28px, 8.2vw, 44px);
+    line-height: 1.12;
+  }
   .hero-carousel__rail {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 64px));

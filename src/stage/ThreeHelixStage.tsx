@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import { SPIRAL_PHASES, clamp, mix, mixAngle, smoothstep } from './spiralMotion';
 import { CARD_COUNT, CHAT_CARD, TOOLS_CARD, TIMELINE_CARD, createCard, demoTitle, demoUrl, type CardKind } from './cards';
+import { attachDemoScrollPassThrough } from './demoScrollPassThrough';
 
 /**
  * 24 张 CSS3D 卡片螺旋。滚动进度经指数阻尼（14.5）后驱动：
@@ -168,6 +169,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
     });
     let shownDemo: CardRecord | null = null;
     document.body.append(demo);
+    const detachDemoScroll = attachDemoScrollPassThrough(demo);
 
     const placeDemo = (card: CardRecord | null, opacity: number, outsideStage: boolean) => {
       if (card && card.kind !== 'plain') {
@@ -457,6 +459,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
         element.remove();
       });
       renderer.domElement.remove();
+      detachDemoScroll();
       demo.remove();
     };
   }, [progress, damped]);

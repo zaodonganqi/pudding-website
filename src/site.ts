@@ -26,7 +26,7 @@ export const navEntries: NavEntry[] = [
 ];
 
 export const hero = {
-  eyebrow: '面向工具软件的通用 AI 助手', title: siteName, sub: '析构万理的发条公主',
+  eyebrow: '面向工具软件的通用 AI 助手', title: siteName, sub: '布丁工坊，绝不偷偷啃啃你的token',
   primary: '下载 Windows 版', secondary: '查看使用指南 ↗',
 };
 
@@ -39,7 +39,7 @@ export const phases: PhaseCopy[] = [
 
 export const ending = {
   title: `下载${siteName}`,
-  sub: `${productDisplayName}是开源的 Windows 桌面 AI 助手。`,
+  sub: '布丁工坊，绝不偷偷啃啃你的token！',
   cta: '下载 Windows 版 ↗',
 };
 export const pillars = [

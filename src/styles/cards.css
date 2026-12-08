@@ -156,6 +156,10 @@
   pointer-events: none;
 }
 
+html.is-demo-scroll-pass .product-demo-frame {
+  pointer-events: none !important;
+}
+
 .three-card.is-demo-aligned .three-card-body {
   transform: none;
   transition: none;
@@ -167,8 +171,13 @@
 }
 
 @media (max-width: 760px) {
+  .static-card.static-card--demo {
+    height: clamp(500px, 65svh, 580px);
+    border-radius: 16px;
+  }
+
   .static-story .static-story__chapter {
-    gap: 20px;
+    gap: 18px;
   }
 
   .static-story__text {

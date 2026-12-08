@@ -1,13 +1,32 @@
+import { useEffect, useRef } from 'react';
 import { Wordmark } from '../components/brand/Wordmark';
 import { hero, phases } from '../site';
 import { DownloadButton, useRelease } from '../releases';
 import { FloatingVignette } from './StageVignettes';
 import { HeroCarousel } from './Headings';
-import { demoFrame, type DemoCard } from './cards';
+import { demoTitle, demoUrl, type DemoCard } from './cards';
+import { attachDemoScrollPassThrough } from './demoScrollPassThrough';
 
 function StaticCard({ kind }: { kind: DemoCard }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    return attachDemoScrollPassThrough(frame);
+  }, [kind]);
+
   return (
-    <div className="static-card static-card--demo" dangerouslySetInnerHTML={{ __html: demoFrame(kind) }} />
+    <div className="static-card static-card--demo">
+      <iframe
+        ref={frameRef}
+        className="product-demo-frame"
+        title={demoTitle[kind]}
+        src={demoUrl(kind)}
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin"
+        referrerPolicy="no-referrer"
+      />
+    </div>
   );
 }
 

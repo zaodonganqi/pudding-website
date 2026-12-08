@@ -35,6 +35,15 @@ function docsMiddleware(): Plugin {
           response.writeHead(308, { Location: docsBase + search }).end();
           return;
         }
+        if (pathname === '/product-demo') {
+          response.writeHead(308, { Location: '/product-demo/' + search }).end();
+          return;
+        }
+        if (pathname === '/product-demo/') {
+          request.url = '/product-demo/index.html' + search;
+          next();
+          return;
+        }
         if (isDocsPath(pathname)) docs.middlewares(request, response, next);
         else next();
       });
@@ -43,6 +52,14 @@ function docsMiddleware(): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use((request, response, next) => {
         const { pathname, search } = new URL(request.url ?? '/', previewOrigin);
+        if (pathname === '/product-demo') {
+          response.writeHead(308, { Location: '/product-demo/' + search }).end();
+          return;
+        }
+        if (pathname === '/product-demo/') {
+          request.url = '/product-demo/index.html' + search;
+          return next();
+        }
         if (!isDocsPath(pathname)) return next();
         if (pathname === '/docs' || pathname === '/docs/overview') {
           response.writeHead(308, { Location: docsBase + search }).end();

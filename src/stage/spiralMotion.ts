@@ -19,7 +19,7 @@ export const SPIRAL_PHASES = {
     exitEnd: 0.325,
     dockProgress: 0.325,
   },
-  duo: {
+  tools: {
     enterStart: 0.4,
     enterEnd: 0.455,
     titleEnterStart: 0.41,

@@ -23,7 +23,7 @@ import maaendScene from '../assets/previews/scene-maaend.svg';
  * 全部由阻尼后的进度 MotionValue 驱动，与螺旋逐帧同步。
  */
 
-const { hero: heroPhase, chat, duo, timeline } = SPIRAL_PHASES;
+const { hero: heroPhase, chat, tools, timeline } = SPIRAL_PHASES;
 
 type PhaseVariant = 'side' | 'center' | 'top';
 
@@ -131,8 +131,8 @@ export function Headings({ progress }: { progress: MotionValue<number> }) {
         />
         <PhaseHeading
           p={progress}
-          enter={[duo.titleEnterStart, duo.titleEnterEnd]}
-          exit={[duo.titleExitStart, duo.titleExitEnd]}
+          enter={[tools.titleEnterStart, tools.titleEnterEnd]}
+          exit={[tools.titleExitStart, tools.titleExitEnd]}
           index="02"
           lines={phases[1].lines}
           note={phases[1].note}

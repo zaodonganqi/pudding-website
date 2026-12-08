@@ -7,7 +7,7 @@ import { StaticStory } from './StaticStory';
 /** 首屏空间不足时改用自然滚动的静态章节，保障 CTA 与轮播可达。 */
 const compactViewportQuery = [
   '(max-width: 1200px) and (max-height: 700px) and (orientation: landscape)',
-  '(max-width: 760px) and (max-height: 800px)',
+  '(max-width: 760px)',
 ].join(', ');
 
 /**

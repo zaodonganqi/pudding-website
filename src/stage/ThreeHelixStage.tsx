@@ -3,7 +3,7 @@ import type { MotionValue } from 'motion/react';
 import * as THREE from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import { SPIRAL_HANDOFFS, SPIRAL_PHASES, clamp, mix, mixAngle, smoothstep } from './spiralMotion';
-import { CARD_COUNT, CHAT_CARD, TOOLS_CARD, CONNECTION_CARD, TIMELINE_CARD, createCard } from './cards';
+import { CARD_COUNT, CHAT_CARD, TOOLS_CARD, TIMELINE_CARD, createCard, demoTitle, demoUrl, type CardKind } from './cards';
 
 /**
  * 24 张 CSS3D 卡片螺旋。滚动进度经指数阻尼（14.5）后驱动：
@@ -13,11 +13,10 @@ import { CARD_COUNT, CHAT_CARD, TOOLS_CARD, CONNECTION_CARD, TIMELINE_CARD, crea
  * rAF 仅在有进度差时运行，静止即停。
  */
 
-type CardKind = 'plain' | 'chat' | 'tools' | 'connection' | 'timeline';
-
 type CardRecord = {
   body: HTMLDivElement;
   element: HTMLDivElement;
+  face: HTMLElement;
   kind: CardKind;
   object: CSS3DObject;
   index: number;
@@ -38,11 +37,9 @@ const kindOf: KindAt = (index) =>
     ? 'chat'
     : index === TOOLS_CARD
       ? 'tools'
-      : index === CONNECTION_CARD
-        ? 'connection'
-        : index === TIMELINE_CARD
-          ? 'timeline'
-          : 'plain';
+      : index === TIMELINE_CARD
+        ? 'timeline'
+        : 'plain';
 
 function handoffTurn(progress: number) {
   return SPIRAL_HANDOFFS.reduce(
@@ -101,30 +98,11 @@ function baseTransform(index: number, progress: number): BaseTransform {
 }
 
 function extractionAmount(kind: CardKind, progress: number) {
-  if (kind === 'chat') {
-    const enter = smoothstep(SPIRAL_PHASES.chat.enterStart, SPIRAL_PHASES.chat.enterEnd, progress);
-    const leave = smoothstep(SPIRAL_PHASES.chat.exitStart, SPIRAL_PHASES.chat.exitEnd, progress);
-    return enter * (1 - leave);
-  }
-  if (kind === 'tools' || kind === 'connection') {
-    const enter = smoothstep(SPIRAL_PHASES.duo.enterStart, SPIRAL_PHASES.duo.enterEnd, progress);
-    const leave = smoothstep(SPIRAL_PHASES.duo.exitStart, SPIRAL_PHASES.duo.exitEnd, progress);
-    return enter * (1 - leave);
-  }
-  if (kind === 'timeline') {
-    const enter = smoothstep(
-      SPIRAL_PHASES.timeline.enterStart,
-      SPIRAL_PHASES.timeline.enterEnd,
-      progress,
-    );
-    const leave = smoothstep(
-      SPIRAL_PHASES.timeline.exitStart,
-      SPIRAL_PHASES.timeline.exitEnd,
-      progress,
-    );
-    return enter * (1 - leave);
-  }
-  return 0;
+  if (kind === 'plain') return 0;
+  const phase = SPIRAL_PHASES[kind];
+  const enter = smoothstep(phase.enterStart, phase.enterEnd, progress);
+  const leave = smoothstep(phase.exitStart, phase.exitEnd, progress);
+  return enter * (1 - leave);
 }
 
 type ExtractTarget = {
@@ -169,16 +147,57 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
       const kind = kindOf(index);
       const element = createCard(index, kind);
       const body = element.querySelector<HTMLDivElement>('.three-card-body');
-      if (!body) throw new Error('card body is missing');
+      const face = element.querySelector<HTMLElement>('.three-card-face');
+      if (!body || !face) throw new Error('card face is missing');
       const object = new CSS3DObject(element);
       object.scale.setScalar(CARD_SCALE);
       world.add(object);
-      return { body, element, kind, object, index };
+      return { body, element, face, kind, object, index };
     });
+
+    // 3D 卡负责入场。定稳后把页面放在同一张卡的屏幕矩形中，让 iframe 保持原生点击坐标。
+    const demo = document.createElement('iframe');
+    demo.className = 'product-demo-frame three-card-demo';
+    demo.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    demo.referrerPolicy = 'no-referrer';
+    demo.hidden = true;
+    let shownDemo: CardRecord | null = null;
+    document.body.append(demo);
+
+    const placeDemo = (card: CardRecord | null) => {
+      if (!card || card.kind === 'plain') {
+        if (shownDemo) {
+          shownDemo.element.classList.remove('is-demo-aligned');
+          shownDemo = null;
+          demo.hidden = true;
+          demo.removeAttribute('src');
+        }
+        return;
+      }
+      if (shownDemo !== card) {
+        shownDemo?.element.classList.remove('is-demo-aligned');
+        shownDemo = card;
+        card.element.classList.add('is-demo-aligned');
+        demo.title = demoTitle[card.kind];
+        demo.src = demoUrl(card.kind);
+      }
+      const bounds = card.face.getBoundingClientRect();
+      demo.style.left = `${bounds.left}px`;
+      demo.style.top = `${bounds.top}px`;
+      demo.style.width = `${bounds.width}px`;
+      demo.style.height = `${bounds.height}px`;
+      const cardRadius = Number.parseFloat(getComputedStyle(card.face).borderTopLeftRadius);
+      demo.style.borderRadius = `${cardRadius * bounds.width / card.face.offsetWidth}px`;
+      demo.hidden = false;
+    };
 
     let compact = false;
     let viewportWidth = 1;
     let viewportHeight = 1;
+    let sideProofStart = 0;
+    const sideCopy = host.parentElement!.querySelectorAll<HTMLElement>(
+      '.phase-heading--side .phase-heading__body, .phase-heading--top .phase-heading__body',
+    );
     let targetProgress = progress.get();
     let renderedProgress = targetProgress;
     let animationFrame = 0;
@@ -243,22 +262,25 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
       world.rotation.set(0, 0, 0);
 
       const chatFocus = extractionAmount('chat', position);
-      const duoFocus = extractionAmount('tools', position);
+      const toolsFocus = extractionAmount('tools', position);
       const rosterFocus = extractionAmount('timeline', position);
-      const sceneFocus = Math.max(chatFocus, duoFocus, rosterFocus);
+      const sceneFocus = Math.max(chatFocus, toolsFocus, rosterFocus);
+      let settledDemo: CardRecord | null = null;
+      const sideTarget = (z: number, y: number, preferredScale: number): ExtractTarget => {
+        const pixelsPerUnit = viewportHeight / (2 * (camera.position.z - z) * Math.tan(camera.fov * Math.PI / 360));
+        const right = viewportWidth * .94;
+        const width = Math.max(1, right - sideProofStart);
+        const center = sideProofStart + width / 2;
+        return {
+          x: (center - viewportWidth / 2) / pixelsPerUnit - HELIX_OFFSET_X,
+          y, z, rx: 0, ry: 0, rz: 0,
+          scale: Math.min(preferredScale, width / (960 * pixelsPerUnit)),
+        };
+      };
 
       cards.forEach((card) => {
         let base = baseTransform(card.index, position);
-        const isTools = card.kind === 'tools';
-
-        const phase =
-          card.kind === 'chat'
-            ? SPIRAL_PHASES.chat
-            : card.kind === 'timeline'
-              ? SPIRAL_PHASES.timeline
-              : card.kind === 'tools' || card.kind === 'connection'
-                ? SPIRAL_PHASES.duo
-                : null;
+        const phase = card.kind === 'plain' ? null : SPIRAL_PHASES[card.kind];
         let pull = 0;
         // 抽出期间基座冻结在阶段边界的螺旋位姿，卡从静止起点滑向目标。
         if (phase) {
@@ -283,26 +305,25 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
           (.5 - pixelCenter / viewportHeight) * 2 * (27 - z) * Math.tan(46 * Math.PI / 360);
         const chatBottom = viewportHeight - queryHeight - viewportHeight * .02 - 24;
         const chatWidth = Math.min(compactWidth, Math.max(100, chatBottom - headingBottom) * 960 / 540);
-        const duoGap = Math.min(26, viewportHeight * .035);
-        const duoHeight = Math.min(compactWidth * 540 / 960, Math.max(100, (viewportHeight * .92 - headingBottom - duoGap) / 2));
-        const duoCenter = headingBottom + duoHeight / 2 + (isTools ? 0 : duoHeight + duoGap);
+        const toolsHeight = Math.min(compactWidth * 540 / 960, Math.max(100, viewportHeight * .92 - headingBottom));
+        const toolsCenter = headingBottom + toolsHeight / 2;
         const parcelBottom = viewportHeight - parcelHeight - viewportHeight * .005 - 24;
         const timelineWidth = Math.min(compactWidth, Math.max(100, parcelBottom - headingBottom) * 960 / 540);
         const chatTarget: ExtractTarget = compact
-          ? { x: 0, y: compactY(20.4, (headingBottom + chatBottom) / 2), z: 20.4, rx: -.04, ry: -.12, rz: -.012, scale: compactScale(20.4, chatWidth) }
-          : { x: -4.85, y: -0.12, z: 10.15, rx: -0.08, ry: -0.24, rz: -0.018, scale: 0.0045 };
-        const duoTarget: ExtractTarget = compact
-          ? { x: 0, y: compactY(20.2, duoCenter), z: 20.2, rx: -.035, ry: isTools ? .12 : -.12, rz: isTools ? -.015 : .015, scale: compactScale(20.2, duoHeight * 960 / 540) }
-          : { x: isTools ? -7.5 : -4.3, y: -.78, z: 10.35, rx: isTools ? -.13 : -.07, ry: isTools ? .28 : -.28, rz: isTools ? -.035 : .035, scale: .00305 };
+          ? { x: 0, y: compactY(20.4, (headingBottom + chatBottom) / 2), z: 20.4, rx: 0, ry: 0, rz: 0, scale: compactScale(20.4, chatWidth) }
+          : sideTarget(10.15, -0.12, 0.0045);
+        const toolsTarget: ExtractTarget = compact
+          ? { x: 0, y: compactY(20.2, toolsCenter), z: 20.2, rx: 0, ry: 0, rz: 0, scale: compactScale(20.2, toolsHeight * 960 / 540) }
+          : { x: -5.8, y: -1.05, z: 10.35, rx: 0, ry: 0, rz: 0, scale: .0045 };
         const timelineTarget: ExtractTarget = compact
-          ? { x: 0, y: compactY(20.25, (headingBottom + parcelBottom) / 2), z: 20.25, rx: -.035, ry: -.1, rz: -.012, scale: compactScale(20.25, timelineWidth) }
-          : { x: -5.1, y: 0.2, z: 10.2, rx: -0.07, ry: -0.2, rz: -0.018, scale: 0.0039 };
+          ? { x: 0, y: compactY(20.25, (headingBottom + parcelBottom) / 2), z: 20.25, rx: 0, ry: 0, rz: 0, scale: compactScale(20.25, timelineWidth) }
+          : sideTarget(10.2, 0.2, 0.0042);
         const target =
           card.kind === 'chat'
             ? chatTarget
             : card.kind === 'timeline'
               ? timelineTarget
-              : duoTarget;
+              : toolsTarget;
 
         card.object.position.set(
           mix(base.x, target.x, pull),
@@ -333,11 +354,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
         const queueOpacity = baseOpacity * heroReveal * mix(1, 0.72, queueSuppression);
         const opacity = mix(queueOpacity, 1, focusStrength);
         card.element.style.opacity = String(opacity);
-        // 螺旋中显示普通卡面，抽出时普通卡面与插画交叉渐隐渐显。
-        if (card.kind !== 'plain') {
-          const detailReveal = smoothstep(.05, .9, pull);
-          card.element.style.setProperty('--card-detail', detailReveal.toFixed(3));
-        }
+        if (pull === 1) settledDemo = card;
         // 饱和度接近 1 时不设 filter：滤镜会把卡变成合成层纹理，文本发糊。
         const saturation = mix(0.55 + depth * 0.45, 1, focusStrength);
         card.element.style.filter = saturation < 0.995 ? `saturate(${saturation.toFixed(3)})` : '';
@@ -346,6 +363,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
       });
 
       renderer.render(scene, camera);
+      placeDemo(settledDemo);
       damped.set(position);
       if (pointerActive) schedulePointerTilt();
     };
@@ -381,6 +399,8 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
       viewportWidth = width;
       viewportHeight = height;
       compact = width < 760 || (width <= 1080 && height >= width);
+      const stageLeft = host.getBoundingClientRect().left;
+      sideProofStart = Math.max(width * .39, ...Array.from(sideCopy, copy => copy.getBoundingClientRect().right - stageLeft + 24));
       renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.fov = compact ? 46 : 38;
@@ -392,6 +412,7 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
+    sideCopy.forEach(copy => resizeObserver.observe(copy));
     const unsubscribe = progress.on('change', scheduleRender);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('blur', clearPointerTilt);
@@ -411,8 +432,9 @@ export function ThreeHelixStage({ progress, damped }: StageProps) {
         element.remove();
       });
       renderer.domElement.remove();
+      demo.remove();
     };
   }, [progress, damped]);
 
-  return <div className="three-helix-stage" ref={hostRef} aria-hidden="true" />;
+  return <div className="three-helix-stage" ref={hostRef} />;
 }

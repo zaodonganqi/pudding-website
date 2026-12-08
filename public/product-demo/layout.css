@@ -2,6 +2,31 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.extension-row:has(> [role="switch"][aria-label="三月七小助手"]) {
+  --demo-plugin-icon: url('/official-march7.webp');
+}
+
+.extension-row:has(> [role="switch"][aria-label="ZZZ 一条龙"]) {
+  --demo-plugin-icon: url('/official-onedragon.webp');
+}
+
+.extension-row:has(> [role="switch"][aria-label="MaaEnd"]) {
+  --demo-plugin-icon: url('/official-maaend.webp');
+}
+
+.extension-row:has(> [role="switch"]:is(
+  [aria-label="三月七小助手"],
+  [aria-label="ZZZ 一条龙"],
+  [aria-label="MaaEnd"]
+)) > .extension-glyph {
+  border-color: transparent;
+  background: var(--demo-plugin-icon) center / contain no-repeat;
+
+  & > svg {
+    display: none;
+  }
+}
+
 @media (max-height: 640px) {
   /* 空间紧凑时让侧栏统一滚动，对话区保留完整行高。 */
   .app-sidebar {

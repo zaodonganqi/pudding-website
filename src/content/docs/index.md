@@ -6,7 +6,7 @@ description: 从下载安装和配置模型开始，了解布丁工坊（Pudding
 
 # 文档总览
 
-布丁工坊（Pudding，原名 Sleepy Doll）是开源免费的 Windows 桌面 AI 助手。软件本体免费，不会在任何平台收费售卖。
+布丁工坊（Pudding）是开源免费的 Windows 桌面 AI 助手。软件本体免费，不会在任何平台收费售卖。
 
 ## 快速开始
 

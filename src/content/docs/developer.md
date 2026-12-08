@@ -10,7 +10,7 @@ description: 查找 Pudding 主程序、工具适配与官网源码，以及问�
 Pudding 主程序与官网均使用 `GPL-3.0-only` 协议开源：
 
 - [Pudding 主程序](https://github.com/Pudding-Player/Pudding)
-- [Pudding 官网源码](https://github.com/zaodonganqi/sleepy-doll-website)
+- [Pudding 官网源码](https://github.com/zaodonganqi/pudding-website)
 - [BetterGI 适配](https://github.com/Pudding-Player/Pudding-BGI-Bridge)
 - 其他适配源码：[三月七小助手](https://github.com/Pudding-Player/Pudding-March7th-Bridge) · [ZZZ 一条龙](https://github.com/Pudding-Player/Pudding-ZZZ-Bridge) · [MaaEnd](https://github.com/Pudding-Player/Pudding-MAAEnd-Bridge)
 

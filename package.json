@@ -1,6 +1,6 @@
 {
   "packageManager": "pnpm@11.22.0",
-  "name": "sleepy-doll-website",
+  "name": "pudding-website",
   "version": "0.1.0",
   "license": "GPL-3.0-only",
   "private": true,

@@ -1,4 +1,4 @@
-import { formerName, productDisplayName, siteName } from './site-metadata.ts';
+import { productDisplayName, siteName } from './site-metadata.ts';
 
 export const productVersion = '0.2.0';
 export const docsUrl = '/docs/guide';
@@ -57,4 +57,4 @@ export const pillars = [
   },
   { id: 'protocols', title: '模型自选', note: '参考各服务商官方文档配置 api-key，也可用本地模型。' },
 ];
-export const footerNote = `© 2026 ${productDisplayName}，曾用名 ${formerName}`;
+export const footerNote = `© 2026 ${productDisplayName}`;

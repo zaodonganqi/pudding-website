@@ -2,7 +2,6 @@ import mascotUrl from './components/brand/avatar.png';
 import {
   applicationId,
   englishName,
-  formerName,
   homeDescription,
   homeTitle,
   productRepository,
@@ -46,7 +45,6 @@ export function seoHead(path: string, image: string) {
 
   if (home) {
     const url = siteOrigin + '/';
-    const alternateName = [englishName, formerName];
     head.push(
       ['link', { rel: 'canonical', href: url }],
       ...sharingTags({ title, description, url, image }),
@@ -56,7 +54,7 @@ export function seoHead(path: string, image: string) {
             '@type': 'WebSite',
             '@id': websiteId,
             name: siteName,
-            alternateName,
+            alternateName: englishName,
             url,
             inLanguage: 'zh-CN',
           },
@@ -73,7 +71,7 @@ export function seoHead(path: string, image: string) {
             '@type': 'SoftwareApplication',
             '@id': applicationId,
             name: siteName,
-            alternateName,
+            alternateName: englishName,
             url,
             description,
             operatingSystem: 'Windows',

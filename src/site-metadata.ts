@@ -1,13 +1,12 @@
 export const siteOrigin = 'https://pudding.restless-nh3.com';
 export const siteName = '布丁工坊';
 export const englishName = 'Pudding';
-export const formerName = 'Sleepy Doll';
 export const productDisplayName = `${siteName}（${englishName}）`;
 export const websiteId = siteOrigin + '/#website';
 export const applicationId = siteOrigin + '/#app';
 export const productRepository = 'https://github.com/Pudding-Player/Pudding';
 export const homeTitle = `${siteName} ${englishName} | Windows 桌面 AI 助手下载`;
-export const homeDescription = `${productDisplayName}是开源的 Windows 桌面 AI 助手，原名 ${formerName}。支持自选模型、快捷任务、定时任务和 BetterGI（更好的原神）接入。提供安装包、使用教程和软件适配状态。`;
+export const homeDescription = `${productDisplayName}是开源的 Windows 桌面 AI 助手。支持自选模型、快捷任务、定时任务和 BetterGI（更好的原神）接入。提供安装包、使用教程和软件适配状态。`;
 export const fallbackSocialImage =
   'https://raw.githubusercontent.com/Pudding-Player/Pudding/main/assets/brand/avatar.png';
 

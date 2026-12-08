@@ -87,7 +87,7 @@ export default defineConfig({
       },
     },
     editLink: {
-      pattern: 'https://github.com/zaodonganqi/sleepy-doll-website/edit/main/src/content/docs/:path',
+      pattern: 'https://github.com/zaodonganqi/pudding-website/edit/main/src/content/docs/:path',
       text: '在 GitHub 上编辑此页',
     },
   },

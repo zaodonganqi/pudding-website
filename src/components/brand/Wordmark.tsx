@@ -1,4 +1,4 @@
-// Vendored from packages/ui/src/brand/ (Sleepy-Doll repo) —— 与产品组件逐字同源。
+// 与 Pudding 主仓 packages/ui/src/brand/ 的产品字标同源。
 // 品牌资产或行为升级时，从主仓库同步本文件，不在官网单独改。
 import wordmark from "./wordmark.png";
 import "./Wordmark.css";

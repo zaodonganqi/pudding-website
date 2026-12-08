@@ -3,7 +3,7 @@ import { hero, phases } from '../site';
 import { DownloadButton, useRelease } from '../releases';
 import { FloatingVignette } from './StageVignettes';
 import { HeroCarousel } from './Headings';
-import { demoFrame, type DemoCard } from './cards';
+import { demoFrame, demoUrl, type DemoCard } from './cards';
 
 function StaticCard({ kind }: { kind: DemoCard }) {
   return (
@@ -49,6 +49,7 @@ export function StaticStory() {
           <div className="static-story__text">
             <h2 className="phase-heading__title">{phases[i].lines.join('')}</h2>
             <p className="phase-heading__note">{phases[i].note}</p>
+            <a className="story-demo-link" href={demoUrl(kind)} target="_blank" rel="noopener">打开演示</a>
             {i !== 1 && <FloatingVignette kind={i === 0 ? 'query' : 'parcel'} className="static-vignette" />}
           </div>
           <div className="static-story__cards">

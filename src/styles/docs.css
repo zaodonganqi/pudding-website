@@ -1,6 +1,7 @@
 /* 文档布局沿用官网。配色取自 Pudding UI 的浅色与深色主题。 */
 
 :root {
+  -webkit-tap-highlight-color: transparent;
   --docs-surface: #fff;
   --docs-sidebar: #f7f7f7;
   --docs-subtle: #fafafa;

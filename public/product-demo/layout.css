@@ -1,3 +1,7 @@
+:root {
+  -webkit-tap-highlight-color: transparent;
+}
+
 @media (max-height: 640px) {
   /* 空间紧凑时让侧栏统一滚动，对话区保留完整行高。 */
   .app-sidebar {

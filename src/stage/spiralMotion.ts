@@ -1,60 +1,29 @@
-/**
- * 螺旋叙事的全部进度区间与插值工具。文案节奏与 3D 运动共用这一张表。
- */
+/** 舞台节奏以视口高度计，滚动距离与卡片停留区间共用同一份定义。 */
+export const STAGE_SCROLL_SCREENS = 8.3;
+const FADE_SCREENS = .2;
+const at = (screens: number) => screens / STAGE_SCROLL_SCREENS;
+
+function chapter(enter: number, dock: number, leave: number, exit: number) {
+  return {
+    enterStart: at(enter),
+    enterEnd: at(dock),
+    demoEnterEnd: at(dock + FADE_SCREENS),
+    exitStart: at(leave),
+    demoExitEnd: at(leave + FADE_SCREENS),
+    exitEnd: at(exit),
+    titleEnterStart: at(enter),
+    titleEnterEnd: at(dock),
+    titleExitStart: at(leave),
+    titleExitEnd: at(leave + FADE_SCREENS),
+  };
+}
 
 export const SPIRAL_PHASES = {
-  hero: {
-    exitStart: 0.04,
-    exitEnd: 0.075,
-    hiddenAt: 0.085,
-  },
-  chat: {
-    enterStart: 0.06,
-    enterEnd: 0.115,
-    titleEnterStart: 0.075,
-    titleEnterEnd: 0.125,
-    titleExitStart: 0.365,
-    titleExitEnd: 0.41,
-    exitStart: 0.27,
-    exitEnd: 0.325,
-    dockProgress: 0.325,
-  },
-  tools: {
-    enterStart: 0.4,
-    enterEnd: 0.455,
-    titleEnterStart: 0.41,
-    titleEnterEnd: 0.46,
-    titleExitStart: 0.685,
-    titleExitEnd: 0.745,
-    exitStart: 0.6,
-    exitEnd: 0.655,
-    dockProgress: 0.655,
-  },
-  timeline: {
-    enterStart: 0.735,
-    enterEnd: 0.8,
-    titleEnterStart: 0.745,
-    titleEnterEnd: 0.8,
-    titleExitStart: 0.93,
-    titleExitEnd: 0.99,
-    exitStart: 0.95,
-    exitEnd: 1,
-    dockProgress: 1,
-  },
+  hero: { exitStart: at(.3), exitEnd: at(.57), hiddenAt: at(.59) },
+  chat: { ...chapter(.42, .75, 2.81, 3.27), titleEnterStart: at(.59) },
+  tools: chapter(3.06, 3.60, 5.33, 5.79),
+  timeline: chapter(5.58, 6.12, 7.84, 8.3),
 } as const;
-
-/** 两次阶段交接，各附加一整圈旋转。 */
-export const SPIRAL_HANDOFFS = [
-  { start: 0.325, end: 0.4 },
-  { start: 0.655, end: 0.735 },
-] as const;
-
-export type PhaseSpec = (typeof SPIRAL_PHASES)[keyof typeof SPIRAL_PHASES] & {
-  enterStart?: number;
-  enterEnd?: number;
-  exitStart?: number;
-  exitEnd?: number;
-};
 
 export function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));

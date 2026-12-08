@@ -148,6 +148,14 @@
   display: none;
 }
 
+.three-card-demo[data-ready='false'] {
+  visibility: hidden;
+}
+
+.three-card-demo[inert] {
+  pointer-events: none;
+}
+
 .three-card.is-demo-aligned .three-card-body {
   transform: none;
   transition: none;
@@ -156,4 +164,34 @@
 .static-card.static-card--demo {
   aspect-ratio: auto;
   height: clamp(590px, 66svh, 640px);
+}
+
+.story-demo-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  pointer-events: auto;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 760px) {
+  .static-story .static-story__chapter {
+    gap: 20px;
+  }
+
+  .static-story__text {
+    display: contents;
+  }
+
+  .static-story__chapter .static-vignette {
+    order: 1;
+    margin-top: 0;
+  }
+
+  .static-story__chapter .story-demo-link {
+    justify-self: start;
+    margin-top: 0;
+  }
 }

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useTransform, type MotionValue } from 'motion/react';
 import { SPIRAL_PHASES } from './spiralMotion';
+import { demoUrl, type DemoCard } from './cards';
 import { hero, phases } from '../site';
 import { DownloadButton, useRelease } from '../releases';
 import { Wordmark } from '../components/brand/Wordmark';
@@ -35,6 +36,7 @@ function PhaseHeading({
   lines,
   note,
   variant,
+  demo,
 }: {
   p: MotionValue<number>;
   enter: readonly [number, number];
@@ -43,11 +45,16 @@ function PhaseHeading({
   lines: readonly [string, string];
   note: string;
   variant: PhaseVariant;
+  demo: DemoCard;
 }) {
   const opacity = useTransform(p, [enter[0], enter[1], exit[0], exit[1]], [0, 1, 1, 0]);
   const y = useTransform(p, [enter[0], enter[1], exit[0], exit[1]], [26, 0, 0, -26]);
+  const visibility = useTransform(p, (value): 'visible' | 'hidden' =>
+    value > enter[0] && value < exit[1] ? 'visible' : 'hidden',
+  );
+  const demoLink = <a className="story-demo-link" href={demoUrl(demo)} target="_blank" rel="noopener">打开演示</a>;
   return (
-    <motion.div className={`phase-heading phase-heading--${variant}`} style={{ opacity, y }}>
+    <motion.div className={`phase-heading phase-heading--${variant}`} style={{ opacity, y, visibility }}>
       {variant === 'center' ? (
         <div className="phase-heading__body">
           <h2 className="phase-heading__title">
@@ -58,6 +65,7 @@ function PhaseHeading({
             </span>
           </h2>
           <p className="phase-heading__note">{note}</p>
+          {demoLink}
         </div>
       ) : (
         <div className="phase-heading__row">
@@ -70,6 +78,7 @@ function PhaseHeading({
             </h2>
             <div className="phase-heading__rule" aria-hidden="true" />
             <p className="phase-heading__note">{note}</p>
+            {demoLink}
           </div>
         </div>
       )}
@@ -128,6 +137,7 @@ export function Headings({ progress }: { progress: MotionValue<number> }) {
           lines={phases[0].lines}
           note={phases[0].note}
           variant="side"
+          demo="chat"
         />
         <PhaseHeading
           p={progress}
@@ -137,6 +147,7 @@ export function Headings({ progress }: { progress: MotionValue<number> }) {
           lines={phases[1].lines}
           note={phases[1].note}
           variant="center"
+          demo="tools"
         />
         <PhaseHeading
           p={progress}
@@ -146,6 +157,7 @@ export function Headings({ progress }: { progress: MotionValue<number> }) {
           lines={phases[2].lines}
           note={phases[2].note}
           variant="top"
+          demo="timeline"
         />
       </div>
       <StageVignettes progress={progress} />

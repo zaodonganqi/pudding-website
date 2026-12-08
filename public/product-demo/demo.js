@@ -215,4 +215,61 @@ if (startControl) {
     control.click();
   });
   ready.observe(document.documentElement, { childList: true, subtree: true });
+
+  // 每页在实际露出后只演示一步，访客开始操作即交还控制。
+  let timer = 0;
+  let visible = false;
+  let started = false;
+  let interrupted = false;
+
+  function typeExample() {
+    const input = document.querySelector('textarea.sd-composer-field');
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+    if (!input || input.value || !setValue) return;
+    const text = Array.from('帮我看看采集路线的运行时间');
+    let length = 0;
+    const typeNext = () => {
+      if (!visible || interrupted || document.hidden) return;
+      setValue.call(input, text.slice(0, ++length).join(''));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (length < text.length) timer = window.setTimeout(typeNext, 46);
+    };
+    typeNext();
+  }
+
+  function playExample() {
+    if (!visible || started || interrupted || document.hidden) return;
+    started = true;
+    if (scene === 'chat') typeExample();
+    if (scene === 'tools') {
+      [...document.querySelectorAll('button')]
+        .find(button => /^插件\s*\d*$/.test(button.textContent.trim()))?.click();
+    }
+    if (scene === 'timeline') {
+      document.querySelector('[data-sd-id="weekend"] [role="switch"][aria-checked="false"]')?.click();
+    }
+  }
+
+  const onVisibility = () => {
+    window.clearTimeout(timer);
+    if (visible && !started && !interrupted && !document.hidden) {
+      timer = window.setTimeout(playExample, 620);
+    }
+  };
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .45;
+    onVisibility();
+  }, { threshold: .45 });
+  visibility.observe(document.documentElement);
+  document.addEventListener('visibilitychange', onVisibility);
+
+  function takeControl(event) {
+    if (!event.isTrusted) return;
+    interrupted = true;
+    window.clearTimeout(timer);
+    visibility.disconnect();
+    document.removeEventListener('visibilitychange', onVisibility);
+  }
+  window.addEventListener('pointerdown', takeControl, { capture: true, once: true });
+  window.addEventListener('keydown', takeControl, { capture: true, once: true });
 }

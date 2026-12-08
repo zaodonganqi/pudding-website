@@ -47,6 +47,21 @@ const models = [{
 }];
 const plugins = [
   { manifest: { id: 'bgi', name: 'BetterGI', version: '1.0.0' }, status: 'enabled', configuredEnabled: true, host: true },
+  {
+    manifest: { id: 'march7th', name: '三月七小助手', version: '1.0.0', description: '查看《崩坏：星穹铁道》的任务目录、运行状态和配置。' },
+    status: 'disabled',
+    configuredEnabled: false,
+  },
+  {
+    manifest: { id: 'zzz', name: 'ZZZ 一条龙', version: '1.0.0', description: '查看《绝区零》的任务状态和运行配置。' },
+    status: 'disabled',
+    configuredEnabled: false,
+  },
+  {
+    manifest: { id: 'maaend', name: 'MaaEnd', version: '1.0.0', description: '查看《明日方舟：终末地》的实例、任务目录和选项。' },
+    status: 'disabled',
+    configuredEnabled: false,
+  },
   { manifest: { id: 'windows-scheduler', name: '计划任务', version: '1.0.0', description: '按设定的时间运行已保存的快捷任务。' }, status: 'enabled', configuredEnabled: true, bundled: true },
 ];
 const skills = [
@@ -145,6 +160,10 @@ const actions = {
       plugin.status = enabled ? 'enabled' : 'disabled';
     }
     return { restartRequired: false };
+  },
+  'plugin.remove': ({ id }) => {
+    const index = plugins.findIndex(item => item.manifest.id === id && !item.host && !item.bundled);
+    if (index !== -1) plugins.splice(index, 1);
   },
   'scheduler.list': () => ({ items: schedules }),
   'scheduler.actions.list': ({ query = '' }) => {

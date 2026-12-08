@@ -17,7 +17,7 @@ export const navEntries: NavEntry[] = [
   } },
   { label: '工具与扩展', href: '/#extensions', directory: {
     title: '工具与扩展', note: '接入指南与适配状态', items: [
-      { label: '连接 BetterGI', note: '更好的原神', href: '/docs/connections#连接-bettergi' },
+      { label: '连接本机工具', href: '/docs/connections' },
       { label: '软件适配状态', href: '/docs/connections#软件适配一览' },
       { label: '技能与插件', href: '/docs/connections#技能与插件' },
     ],
@@ -33,7 +33,7 @@ export const hero = {
 export interface PhaseCopy { lines: [string, string]; note: string }
 export const phases: PhaseCopy[] = [
   { lines: ['用对话，', '管理任务。'], note: '查询资料、处理配置、组织操作，再交给对应的软件执行。' },
-  { lines: ['连接工具，', '扩展能力。'], note: '连接本机 BetterGI，按需启用技能和插件。' },
+  { lines: ['连接工具，', '扩展能力。'], note: '连接本机工具，按需启用技能和插件。' },
   { lines: ['保存任务，', '重复使用。'], note: '保存为快捷任务直接运行，也支持 Windows 计划任务定时执行。' },
 ];
 
@@ -45,9 +45,9 @@ export const ending = {
 export const pillars = [
   {
     id: 'bgi',
-    title: '连接 BetterGI',
-    note: 'Pudding 安装包内置 BetterGI（更好的原神）适配，连接后可查询状态和配置。',
-    href: '/docs/connections#连接-bettergi',
+    title: '连接本机工具',
+    note: '连接后可在对话中查询工具状态和配置。',
+    href: '/docs/connections',
   },
   {
     id: 'extensions',

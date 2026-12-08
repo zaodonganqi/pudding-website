@@ -4,11 +4,11 @@
 
 # 布丁工坊（Pudding）官网
 
-[Pudding](https://github.com/Pudding-Player/Pudding) 的官方网站：sleepy-doll.restless-nh3.com。
+[Pudding](https://github.com/Pudding-Player/Pudding) 的官方网站：pudding.restless-nh3.com。
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) ![Platform](https://img.shields.io/badge/Platform-Web-0078D6.svg) ![Language](https://img.shields.io/badge/TypeScript%20%2B%20Vite-orange.svg)
 
-[访问官网](https://sleepy-doll.restless-nh3.com) · [主程序仓库](https://github.com/Pudding-Player/Pudding) · [使用指南](https://sleepy-doll.restless-nh3.com/docs/guide)
+[访问官网](https://pudding.restless-nh3.com) · [主程序仓库](https://github.com/Pudding-Player/Pudding) · [使用指南](https://pudding.restless-nh3.com/docs/guide)
 
 </div>
 

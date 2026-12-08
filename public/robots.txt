@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://sleepy-doll.restless-nh3.com/sitemap.xml
+Sitemap: https://pudding.restless-nh3.com/sitemap.xml

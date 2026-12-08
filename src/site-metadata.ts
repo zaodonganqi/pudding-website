@@ -1,4 +1,4 @@
-export const siteOrigin = 'https://sleepy-doll.restless-nh3.com';
+export const siteOrigin = 'https://pudding.restless-nh3.com';
 export const siteName = '布丁工坊';
 export const englishName = 'Pudding';
 export const formerName = 'Sleepy Doll';

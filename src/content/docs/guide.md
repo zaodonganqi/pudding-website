@@ -9,7 +9,7 @@ description: 了解布丁工坊（Pudding）的 Windows 系统要求、安装、
 
 Pudding 目前只支持 **Windows x64** 系统。安装器会自动检查 WebView2 运行环境，缺少时按提示补装即可。
 
-去 [Pudding 官网下载区](https://sleepy-doll.restless-nh3.com/#download)下载 `Pudding-版本号-setup.exe` 直接安装，第一次使用优先选正式版。
+去 [Pudding 官网下载区](https://pudding.restless-nh3.com/#download)下载 `Pudding-版本号-setup.exe` 直接安装，第一次使用优先选正式版。
 
 ## 配置模型 {#配置模型}
 

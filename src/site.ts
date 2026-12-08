@@ -49,12 +49,7 @@ export const pillars = [
     note: '连接后可在对话中查询工具状态和配置。',
     href: '/docs/connections',
   },
-  {
-    id: 'extensions',
-    title: '软件适配状态',
-    note: '查看三月七小助手、绝区零一条龙和 MaaEnd 的适配状态与源码。',
-    href: '/docs/connections#其他工具',
-  },
+  { id: 'extensions', title: '技能与插件', note: '插件接入工具，内置技能补充操作知识。' },
   { id: 'protocols', title: '模型自选', note: '参考各服务商官方文档配置 api-key，也可用本地模型。' },
 ];
 export const footerNote = `© 2026 ${productDisplayName}`;

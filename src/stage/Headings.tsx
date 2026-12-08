@@ -5,10 +5,10 @@ import { DownloadButton, useRelease } from '../releases';
 import { Wordmark } from '../components/brand/Wordmark';
 import { BrandIcon } from '../components/brand/BrandIcon';
 const toolIcons = [
-  { id: 'bettergi', name: 'BetterGI', icon: '/official-bettergi.png', preview: bettergiScene, alt: 'BetterGI 在原神大世界沿小地图路线自动跑图采集' },
-  { id: 'march7', name: '三月七小助手', icon: '/official-march7.png', preview: march7Scene, alt: '三月七小助手在崩坏：星穹铁道自动清体力的回合制战斗' },
-  { id: 'zzz', name: 'ZZZ 一条龙', icon: '/official-onedragon.png', preview: zzzScene, alt: 'ZZZ 一条龙在绝区零自动战斗与闪避反击' },
-  { id: 'maaend', name: 'MaaEnd', icon: '/official-maaend.png', preview: maaendScene, alt: 'MaaEnd 在明日方舟：终末地四人同场协同作战' },
+  { id: 'bettergi', name: 'BetterGI', icon: '/official-bettergi.webp', preview: bettergiScene, alt: 'BetterGI 在原神大世界沿小地图路线自动跑图采集' },
+  { id: 'march7', name: '三月七小助手', icon: '/official-march7.webp', preview: march7Scene, alt: '三月七小助手在崩坏：星穹铁道自动清体力的回合制战斗' },
+  { id: 'zzz', name: 'ZZZ 一条龙', icon: '/official-onedragon.webp', preview: zzzScene, alt: 'ZZZ 一条龙在绝区零自动战斗与闪避反击' },
+  { id: 'maaend', name: 'MaaEnd', icon: '/official-maaend.webp', preview: maaendScene, alt: 'MaaEnd 在明日方舟：终末地四人同场协同作战' },
 ];
 import { StageVignettes } from './StageVignettes';
 import bettergiScene from '../assets/previews/scene-bettergi.svg';

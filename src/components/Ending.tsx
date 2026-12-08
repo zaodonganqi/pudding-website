@@ -1,7 +1,7 @@
 import { ending, pillars, productVersion } from '../site';
 import { DownloadButton, useRelease, recordEvent, downloadHref } from '../releases';
 import { Wordmark } from './brand/Wordmark';
-import avatarUrl from './brand/avatar.png';
+import avatarUrl from './brand/avatar.webp';
 
 /** 结尾区：大号头像吉祥物 + 插画风字标（导航 lockup 之外不再出现小图标，避免重复）。 */
 export function Ending() {

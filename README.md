@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Pudding-Player/Pudding/main/assets/brand/avatar.png" width="72" alt="Pudding" />
+<img src="./src/components/brand/avatar.webp" width="72" alt="Pudding" />
 
 # 布丁工坊（Pudding）官网
 

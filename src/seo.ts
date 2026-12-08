@@ -1,4 +1,4 @@
-import mascotUrl from './components/brand/avatar.png';
+import mascotUrl from './components/brand/avatar.webp';
 import {
   applicationId,
   englishName,

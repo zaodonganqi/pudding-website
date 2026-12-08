@@ -1,6 +1,6 @@
 // 与 Pudding 主仓 packages/ui/src/brand/ 的产品字标同源。
 // 品牌资产或行为升级时，从主仓库同步本文件，不在官网单独改。
-import wordmark from "./wordmark.png";
+import wordmark from "./wordmark.webp";
 import "./Wordmark.css";
 
 type IconProps = { className?: string };

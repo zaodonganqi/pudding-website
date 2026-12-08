@@ -14,7 +14,7 @@ try {
   const template = await readFile(join(root, 'dist/index.html'), 'utf8');
   if (!template.includes('<!-- site-seo:start -->') || !template.includes('<div id="root"></div>')) throw Error('Prerender template markers are missing');
   const manifest = JSON.parse(await readFile(join(root, 'dist/.vite/manifest.json'), 'utf8'));
-  const avatar = manifest['src/components/brand/avatar.png'];
+  const avatar = manifest['src/components/brand/avatar.webp'];
   if (!avatar?.file) throw Error('Expected brand avatar asset in manifest');
   const imagePath = `/${avatar.file}`;
   // 按源路径 → 产物文件映射，把预渲染 HTML 里的 /src/ 开发 URL 换成 /assets/ 哈希产物；

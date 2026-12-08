@@ -22,7 +22,7 @@ const buildManifest = resolve(project, 'dist/.vite/manifest.json');
 const manifest = existsSync(buildManifest)
   ? JSON.parse(readFileSync(buildManifest, 'utf8')) as Record<string, { file?: string }>
   : {};
-const avatar = manifest['src/components/brand/avatar.png']?.file;
+const avatar = manifest['src/components/brand/avatar.webp']?.file;
 const socialImage = avatar ? new URL('/' + avatar, siteOrigin).href : fallbackSocialImage;
 
 export default defineConfig({

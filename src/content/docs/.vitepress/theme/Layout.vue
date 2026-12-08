@@ -2,8 +2,8 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, computed, watch } from 'vue';
 import { Content, useData, useRoute, withBase, type DefaultTheme } from 'vitepress';
 
-import avatar from '../../../../components/brand/avatar.png';
-import wordmark from '../../../../components/brand/wordmark.png';
+import avatar from '../../../../components/brand/avatar.webp';
+import wordmark from '../../../../components/brand/wordmark.webp';
 import { discordUrl, footerNote, qqUrl } from '../../../../site';
 import { productRepository } from '../../../../site-metadata';
 import DocIcon from './DocIcon.vue';

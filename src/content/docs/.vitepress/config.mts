@@ -61,11 +61,19 @@ export default defineConfig({
         ],
       },
       {
-        text: '帮助与开发',
+        text: '扩展开发',
+        items: [
+          { text: '插件开发', link: '/plugin-development' },
+          { text: '插件清单', link: '/plugin-manifest' },
+          { text: '工具契约', link: '/plugin-tools' },
+          { text: '技能开发', link: '/skill-development' },
+        ],
+      },
+      {
+        text: '帮助',
         items: [
           { text: '故障排查', link: '/faq' },
           { text: '更新日志', link: '/changelog' },
-          { text: '插件开发', link: '/plugin-development' },
           { text: '项目与反馈', link: '/developer' },
         ],
       },

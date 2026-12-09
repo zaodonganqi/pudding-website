@@ -122,3 +122,27 @@ html, .docsite-sidebar, .docsite-search__results, .docsite-prose pre {
   from { opacity: 0.78; }
   to { opacity: 1; }
 }
+
+/* Parameter references need their descriptions visible on narrow screens. */
+@media (max-width: 640px) {
+  .docsite-article--reference .docsite-prose table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .docsite-article--reference .docsite-prose :is(th, td) {
+    padding: 8px 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .docsite-article--reference .docsite-prose :is(th, td):first-child {
+    width: 34%;
+    min-width: 0;
+  }
+
+  .docsite-article--reference .docsite-prose th:nth-child(2) {
+    width: 22%;
+  }
+}

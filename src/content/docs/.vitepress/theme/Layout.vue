@@ -285,7 +285,12 @@ onBeforeUnmount(() => {
             </Transition>
           </div>
 
-          <article :key="page.relativePath" ref="article" class="docsite-article">
+          <article
+            :key="page.relativePath"
+            ref="article"
+            class="docsite-article"
+            :class="{ 'docsite-article--reference': page.frontmatter.referenceTables }"
+          >
             <Content class="docsite-prose" />
             <div v-if="editUrl" class="docsite-article__meta">
               <a :href="editUrl" target="_blank" rel="noopener noreferrer">

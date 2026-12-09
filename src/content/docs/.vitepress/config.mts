@@ -72,7 +72,7 @@ export default defineConfig({
       {
         text: '帮助',
         items: [
-          { text: '故障排查', link: '/faq' },
+          { text: '常见问题', link: '/faq' },
           { text: '更新日志', link: '/changelog' },
           { text: '项目与反馈', link: '/developer' },
         ],

@@ -23,4 +23,4 @@ description: 从下载安装和配置模型开始，了解布丁工坊（Pudding
 - [插件开发](./plugin-development.md)提供入口清单和可运行的 MCP 示例。
 - [技能开发](./skill-development.md)说明 `SKILL.md` 的字段、调试和引用资料。
 
-遇到报错先看[故障排查](./faq.md)；解决不了再按[项目与反馈](./developer.md#反馈渠道)里的要求去提 Issue 或进群问。
+遇到报错先看[常见问题](./faq.md)；解决不了再按[项目与反馈](./developer.md#反馈渠道)里的要求去提 Issue 或进群问。

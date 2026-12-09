@@ -18,7 +18,7 @@ Pudding 主程序与官网均使用 `GPL-3.0-only` 协议开源：
 
 ## 反馈渠道 {#反馈渠道}
 
-遇到问题先看[故障排查](./faq.md)。排查后依然解决不了，可以到 [GitHub Issues](https://github.com/Pudding-Player/Pudding/issues)、[QQ 交流群](https://qm.qq.com/q/93M0VzolRC)或 [Discord](https://discord.gg/RXmHGPDpj4) 反馈。
+遇到问题先看[常见问题](./faq.md)。排查后依然解决不了，可以到 [GitHub Issues](https://github.com/Pudding-Player/Pudding/issues)、[QQ 交流群](https://qm.qq.com/q/93M0VzolRC)或 [Discord](https://discord.gg/RXmHGPDpj4) 反馈。
 
 反馈时最好一并附上：
 

@@ -67,4 +67,4 @@ MCP 成功响应可同时给 `structuredContent` 和 `content`。工具含输出
 - 读工具返回稳定目标及版本。写工具接收明确的目标、版本和修改参数，执行前重新校验。工具能否执行及是否需要确认，由实际策略和用户权限决定。
 - 已核验完成可以在结构化结果中返回 `{"verification":{"status":"succeeded"}}`。如果本次只核验了接纳或启动，附上 `scope: "submission"` 或 `scope: "launch"`，调用方据此判断完成范围。
 - 长任务可以提供提交、查询、停止三个工具。提交返回 `jobId`，查询返回当前状态和终态证据。需要等前一任务完成的快捷或定时动作，由插件在工具内等待并返回终态，或通过明确的后续观测完成核验。超时或取消时，应保留已知的任务标识便于核对，避免重新提交同一动作。
-- 快捷任务的参数应引用稳定目标。用[插件开发里的绑定示例](./plugin-development.md#绑定任务)验证入口，再增加定时策略。
+- 快捷任务使用稳定的业务 ID。`jobId`、`requestId`、`contextId`、`objectId`、`attemptId`按临时标识拒绝。多步绑定可用只读`prepare`和独立的`waitSeconds`步骤。见[绑定示例](./plugin-development.md#绑定任务)。

@@ -16,6 +16,7 @@ referenceTables: true
 | `id` | 字符串，必填 | 安装标识与工具命名空间。导入允许 ASCII 字母、数字、连字符和下划线，最长 80 字符。接入软件连接页时使用小写字母或数字开头，最长 64 字符。 |
 | `name` | 字符串，必填 | 插件列表显示名。 |
 | `version` | 字符串，必填 | 插件 SemVer，例如 `1.0.0`。升级保留 `id`。 |
+| `versionUrl` | URL，可选 | 插件维护的版本 JSON 地址。声明后可[检查更新](#版本检测)。 |
 | `description` | 字符串，`""` | 插件列表中的用途说明。 |
 | `entry` | 对象，可选 | 一个运行入口。只分发技能的插件可省略。 |
 | `skills` | 字符串数组，`[]` | 从插件根目录出发的技能目录，例如 `["./skills"]`。 |
@@ -46,6 +47,26 @@ referenceTables: true
 stdio 服务以标准输入输出交换 UTF-8 JSON-RPC。子进程继承 `PATH`、`SystemRoot`、`WINDIR`、`TEMP`、`TMP`，并收到指向独立数据目录的 `PUDDING_PLUGIN_DATA_DIR`。插件负责创建数据目录和解释其中的配置文件。
 
 DLL 导出 `pudding_plugin_v1`。`describe` 返回工具定义数组，执行策略写在每个定义的 `execution`。`invoke` 接收 `tool`、`arguments` 和 `settings`，返回 UTF-8 JSON。宿主提供输出缓冲区，函数返回 `0` 表示成功。[C ABI 头文件](https://github.com/Pudding-Player/Pudding/blob/main/src/extension/native-plugin.h)
+
+## 版本检测 {#版本检测}
+
+在插件清单填写 `versionUrl`。Pudding 读取这个地址并比较已安装版本，插件维护者提供最新版号和发布页。
+
+```json
+{
+  "id": "text-metrics",
+  "version": "1.1.0",
+  "releaseUrl": "https://example.com/text-metrics/releases/1.1.0"
+}
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | 字符串 | 与已安装插件 ID 一致。 |
+| `version` | SemVer 字符串 | 插件维护者发布的可用版本。 |
+| `releaseUrl` | HTTP 或 HTTPS URL | 插件维护的发布页及更新说明。 |
+
+在「工具与扩展 → 插件」点「检查更新」。有较新版本时，从结果打开发布页，按插件提供的方式更新。停用的插件也可以检查版本。
 
 ## 软件连接 {#软件连接}
 

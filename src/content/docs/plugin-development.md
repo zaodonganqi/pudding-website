@@ -67,7 +67,7 @@ text-metrics/
 {"characters":3}
 ```
 
-启用失败时，检查 `entry.run` 指向的文件和 MCP 握手。更新时先停用，再导入同 `id` 的插件。
+启用失败时，检查 `entry.run` 指向的文件和 MCP 握手。更新时先停用，再导入同 `id` 的插件。 要提供[版本检测](./plugin-manifest.md#版本检测)，在清单声明 `versionUrl`。
 
 ## 新增工具 {#新增工具}
 

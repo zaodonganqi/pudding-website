@@ -28,7 +28,7 @@ referenceTables: true
 
 `entry.run` 是必填字符串，单独决定入口类型。
 
-- **包内 stdio MCP**。填写 `"./provider.exe"`，Pudding 启用时从插件目录启动程序。外部程序可填 `"python"` 等 PATH 命令或绝对路径。可用 `args`、`timeoutMs`、`toolExecution`、`toolAliases`。
+- **包内 stdio MCP**。填写 `"./provider.exe"`，Pudding 启用时从插件目录启动程序。外部程序可填 `"inventory-mcp"` 等 PATH 命令或绝对路径。可用 `args`、`timeoutMs`、`toolExecution`、`toolAliases`。
 - **Streamable HTTP MCP**。填写 `"https://example.com/mcp"` 等完整地址，Pudding 连接已运行的服务。可用 `headers`、`timeoutMs`、`toolExecution`、`toolAliases`。
 - **原生 DLL**。填写 `"./provider.dll"`，DLL 架构须与 Pudding 一致。通过 `settings` 提供插件私有配置。
 

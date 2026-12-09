@@ -7,13 +7,13 @@ description: 声明 entry.run、实现 MCP 工具，导入插件并验证调用�
 
 ## 创建插件目录 {#创建插件目录}
 
-本例用 Python 3 实现字符统计工具。请先确认从终端能运行 `python --version`。
+`entry.run` 指定 Pudding 要启动的程序、要连接的 MCP 地址或要加载的 DLL。插件可以用支持相应接口的任意语言实现。下面先用包内可执行文件接入一个字符统计工具。
 
 ```text
 text-metrics/
 ├── .pudding-plugin/
 │   └── manifest.json
-└── provider.py
+└── text-metrics.exe
 ```
 
 ### 声明入口 {#填写清单}
@@ -28,8 +28,7 @@ text-metrics/
   "version": "1.0.0",
   "description": "统计文本的 Unicode 码点数",
   "entry": {
-    "run": "python",
-    "args": ["-X", "utf8", "-u", "provider.py"],
+    "run": "./text-metrics.exe",
     "toolExecution": {
       "count_chars": {
         "effect": "readOnly",
@@ -43,82 +42,88 @@ text-metrics/
 }
 ```
 
-Pudding 在插件目录启动 `python`，把 `args` 中的字符串逐项传给进程。`-X utf8` 确保 Windows 使用 UTF-8 读取协议。`toolExecution` 的键 `count_chars` 对应服务声明的工具名，注册后使用 `plugin.text-metrics.count_chars`。完整字段见[插件清单参考](./plugin-manifest.md)。
+Pudding 启用插件时会从插件目录启动 `text-metrics.exe`，通过标准输入输出发现和调用 MCP 工具。`toolExecution` 的键 `count_chars` 对应服务声明的工具名，注册后使用 `plugin.text-metrics.count_chars`。完整字段见[插件清单参考](./plugin-manifest.md)。
 
-### 实现 MCP 服务 {#实现-mcp-服务}
+### 构建示例程序 {#实现-mcp-服务}
 
-将以下内容保存到 `text-metrics/provider.py`。`tools/list` 返回工具契约，`tools/call` 执行工具。
+在插件目录旁建一个 `text-metrics-provider/` 源码目录。下面用 Rust MCP SDK 实现示例，开发者编译后把 EXE 放入插件包，使用者直接导入插件目录。
 
-```python
-import json
-import sys
+```toml
+# text-metrics-provider/Cargo.toml
+[package]
+name = "text-metrics"
+version = "1.0.0"
+edition = "2024"
 
-COUNT_CHARS = {
-    "name": "count_chars",
-    "title": "统计字符",
-    "description": "统计给定文本的 Unicode 码点数",
-    "inputSchema": {
-        "type": "object",
-        "properties": {"text": {"type": "string"}},
-        "required": ["text"],
-        "additionalProperties": False,
-    },
-    "outputSchema": {
-        "type": "object",
-        "properties": {"characters": {"type": "integer"}},
-        "required": ["characters"],
-    },
-}
-
-
-def count_chars(arguments):
-    text = arguments.get("text")
-    if not isinstance(text, str) or set(arguments) != {"text"}:
-        raise ValueError("请输入 text 字符串")
-    return {"characters": len(text)}
-
-
-def handle(method, params):
-    if method == "initialize":
-        version = params.get("protocolVersion")
-        if version not in ("2025-03-26", "2025-06-18", "2025-11-25"):
-            version = "2025-11-25"
-        return {
-            "protocolVersion": version,
-            "capabilities": {"tools": {}},
-            "serverInfo": {"name": "text-metrics", "version": "1.0.0"},
-        }
-    if method == "ping":
-        return {}
-    if method == "tools/list":
-        return {"tools": [COUNT_CHARS]}
-    if method == "tools/call" and params.get("name") == "count_chars":
-        arguments = params.get("arguments", {})
-        if not isinstance(arguments, dict):
-            raise ValueError("arguments 必须是对象")
-        value = count_chars(arguments)
-        return {
-            "content": [{"type": "text", "text": json.dumps(value)}],
-            "structuredContent": value,
-        }
-    raise LookupError("未知方法或工具")
-
-
-for line in sys.stdin:
-    request = json.loads(line)
-    if "id" not in request:
-        continue
-    response = {"jsonrpc": "2.0", "id": request["id"]}
-    try:
-        response["result"] = handle(request["method"], request.get("params", {}))
-    except ValueError as error:
-        response["error"] = {"code": -32602, "message": str(error)}
-    except LookupError as error:
-        response["error"] = {"code": -32601, "message": str(error)}
-    print(json.dumps(response), flush=True)
+[dependencies]
+rmcp = { version = "=3.5.1", default-features = false, features = ["macros", "server", "transport-io"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt"] }
 ```
 
-标准输出每行只写一条 MCP 消息，日志写入标准错误。生产服务可以用 [MCP SDK](https://modelcontextprotocol.io/docs/sdk) 处理协议与传输。
+```rust
+// text-metrics-provider/src/main.rs
+use rmcp::{
+    Json, ServerHandler, ServiceExt,
+    handler::server::{router::tool::ToolRouter, wrapper::Parameters},
+    model::{Implementation, ServerCapabilities, ServerConfig},
+    tool, tool_handler, tool_router,
+};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct CountInput {
+    text: String,
+}
+
+#[derive(Serialize, JsonSchema)]
+struct CountResult {
+    characters: usize,
+}
+
+struct TextMetrics {
+    tool_router: ToolRouter<Self>,
+}
+
+#[tool_router]
+impl TextMetrics {
+    #[tool(description = "统计给定文本的 Unicode 码点数")]
+    fn count_chars(&self, Parameters(input): Parameters<CountInput>) -> Json<CountResult> {
+        Json(CountResult {
+            characters: input.text.chars().count(),
+        })
+    }
+}
+
+#[tool_handler(router = self.tool_router)]
+impl ServerHandler for TextMetrics {
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_server_info(Implementation::new("text-metrics", env!("CARGO_PKG_VERSION")))
+    }
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let service = TextMetrics { tool_router: TextMetrics::tool_router() }
+        .serve(rmcp::transport::stdio())
+        .await?;
+    service.waiting().await?;
+    Ok(())
+}
+```
+
+在 `text-metrics-provider/` 中编译，并把生成的 EXE 放到清单声明的位置。
+
+```powershell
+cargo build --release
+Copy-Item .\target\release\text-metrics.exe ..\text-metrics\text-metrics.exe
+```
+
+SDK 从输入和输出类型生成 JSON Schema，由 `tools/list` 提供契约，由 `tools/call` 调用处理函数。标准输出只用于 UTF-8 MCP 消息，程序日志写到标准错误。
 
 ## 导入并验证 {#导入并验证}
 
@@ -126,12 +131,12 @@ for line in sys.stdin:
 2. 启用「文本统计」。在对话中输入「用文本统计插件统计 你好🙂 的字符数」。
 3. 在调用记录中确认工具为 `plugin.text-metrics.count_chars`，输入为 `{"text":"你好🙂"}`，输出为 `{"characters":3}`。
 
-启用失败时，先确认 Pudding 所在进程能从 PATH 找到 Python，再核对 `args` 中脚本的相对路径。修改插件后，先停用，重新导入同 `id` 的目录，再启用。
+启用失败时，核对 `entry.run` 指向的 EXE 是否在插件目录内，以及它是否能完成 MCP 握手。修改插件后，先停用，重新导入同 `id` 的目录，再启用。
 
 ## 新增工具 {#新增工具}
 
 1. 在服务端增加一个稳定的工具名、描述、输入 Schema 和调用处理程序。例如 `normalize_text` 接收 `text` 与 `form`，返回规范化后的文本。
-2. 将新定义加入 `tools/list`，在 `tools/call` 中按原始名称分发。用 `required`、`enum`、长度范围等约束参数，并在服务端校验业务前置条件。
+2. 在示例的 `impl TextMetrics` 中添加 `#[tool]` 方法，SDK 会登记输入输出契约并分发调用。用 `required`、`enum`、长度范围等约束参数，并在服务端校验业务前置条件。
 3. 在 `entry.toolExecution.normalize_text` 声明实际执行效果，更新插件版本并重新导入。用 `plugin.text-metrics.normalize_text` 验证调用。
 
 写入能力可以拆成读取与应用两个工具。读取返回稳定的 `resourceId` 和当前版本，应用接收 `resourceId`、`expectedVersion` 和明确的修改参数。后台动作应区分提交回执、任务终态与业务核验。字段和回执格式见[工具契约](./plugin-tools.md)。

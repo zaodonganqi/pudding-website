@@ -39,7 +39,7 @@ text-metrics/
 }
 ```
 
-`toolExecution` 按服务端原名配置。本例的完整工具名为 `plugin.text-metrics.count_chars`。字段和默认值见[插件清单](./plugin-manifest.md)。
+`toolExecution` 按服务端原名配置。本例的完整工具名为 `plugin.text-metrics.count_chars`。字段和默认值见[插件参数](./plugin-manifest.md)。
 
 ## 导入并验证 {#导入并验证}
 

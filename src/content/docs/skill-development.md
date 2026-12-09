@@ -68,4 +68,4 @@ meeting-actions/
 
 例如正文写「需要导出会议待办时，先读取 `references/output-rules.md`」。Agent 可通过 `skills.reference` 读取技能目录内的文本文件。技能导入时保留这些相对路径。
 
-随插件分发时，在[插件清单](./plugin-manifest.md#清单字段)的 `skills` 中填 `["./skills"]`，并把各个技能目录放在 `skills/` 下。插件技能随插件启停。
+随插件分发时，在清单文件的 [`skills` 参数](./plugin-manifest.md#清单字段)填写 `["./skills"]`，并把各个技能目录放在 `skills/` 下。插件技能随插件启停。

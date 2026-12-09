@@ -64,7 +64,7 @@ export default defineConfig({
         text: '扩展开发',
         items: [
           { text: '插件开发', link: '/plugin-development' },
-          { text: '插件清单', link: '/plugin-manifest' },
+          { text: '插件参数', link: '/plugin-manifest' },
           { text: '工具契约', link: '/plugin-tools' },
           { text: '技能开发', link: '/skill-development' },
         ],

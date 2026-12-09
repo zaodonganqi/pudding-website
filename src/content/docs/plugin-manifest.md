@@ -1,16 +1,16 @@
 ---
-title: 插件清单
-description: manifest.json 的字段类型、入口参数、连接控制和定时收尾。
+title: 插件参数
+description: 插件参数的类型、默认值、入口配置、连接控制和定时收尾。
 referenceTables: true
 ---
 
-# 插件清单
+# 插件参数
 
 清单路径为 `.pudding-plugin/manifest.json`，编码为 UTF-8，`schemaVersion` 固定填写 `2`。入门项目见[插件开发](./plugin-development.md)。
 
-## 清单字段 {#清单字段}
+## 基础参数 {#清单字段}
 
-| 字段 | 类型 / 默认值 | 说明 |
+| 参数 | 类型 / 默认值 | 说明 |
 | --- | --- | --- |
 | `schemaVersion` | 整数，必填 | 填 `2`。 |
 | `id` | 字符串，必填 | 安装标识与工具命名空间。导入允许 ASCII 字母、数字、连字符和下划线，最长 80 字符。接入软件连接页时使用小写字母或数字开头，最长 64 字符。 |
@@ -34,7 +34,7 @@ referenceTables: true
 
 `builtin:<id>` 由 Pudding 自己提供，用户导入的插件使用上述入口。包内路径使用 `./` 或明确的目录前缀，并指向包内文件。命令和参数分别填写。
 
-| 附加字段 | 类型 / 默认值 | 说明 |
+| 附加参数 | 类型 / 默认值 | 说明 |
 | --- | --- | --- |
 | `args` | 字符串数组，`[]` | 逐项传递给 stdio 子进程。子进程的工作目录为已安装的插件目录。 |
 | `headers` | 字符串键值对象，`{}` | Streamable HTTP 请求头。整项值可以是环境变量占位符，如 `"Authorization": "${ENV:MY_AUTHORIZATION}"`。环境变量应包含完整的请求头值，例如 `Bearer <token>`。 |

@@ -26,7 +26,7 @@ export const navEntries: NavEntry[] = [
 ];
 
 export const hero = {
-  eyebrow: '面向工具软件的通用 AI 助手', title: siteName, sub: '布丁工坊，绝不偷偷啃啃你的token',
+  eyebrow: '面向工具软件的通用 AI 工具', title: siteName, sub: '布丁工坊，绝不偷偷啃啃你的token',
   primary: '下载 Windows 版', secondary: '查看使用指南 ↗',
 };
 

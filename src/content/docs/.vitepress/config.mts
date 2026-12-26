@@ -28,7 +28,7 @@ const socialImage = avatar ? new URL('/' + avatar, siteOrigin).href : fallbackSo
 export default defineConfig({
   lang: 'zh-CN',
   title: docsTitle,
-  description: `${productDisplayName}桌面 AI 助手的下载安装、模型配置、软件适配、快捷任务、定时任务和插件开发文档。`,
+  description: `${productDisplayName}桌面 AI 工具的下载安装、模型配置、软件适配、快捷任务、定时任务和插件开发文档。`,
   base: docsBase,
   cleanUrls: true,
   outDir: resolve(project, 'dist/docs'),

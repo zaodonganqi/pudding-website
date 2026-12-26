@@ -5,8 +5,8 @@ export const productDisplayName = `${siteName}（${englishName}）`;
 export const websiteId = siteOrigin + '/#website';
 export const applicationId = siteOrigin + '/#app';
 export const productRepository = 'https://github.com/Pudding-Player/Pudding';
-export const homeTitle = `${siteName} ${englishName} | Windows 桌面 AI 助手下载`;
-export const homeDescription = `${productDisplayName}是开源的 Windows 桌面 AI 助手。支持自选模型、连接本机工具、快捷任务和定时任务。提供安装包、使用教程和软件适配状态。`;
+export const homeTitle = `${siteName} ${englishName} | Windows 桌面 AI 工具下载`;
+export const homeDescription = `${productDisplayName}是开源的 Windows 桌面 AI 工具。支持自选模型、连接本机工具、快捷任务和定时任务。提供安装包、使用教程和软件适配状态。`;
 export const fallbackSocialImage =
   'https://raw.githubusercontent.com/zaodonganqi/pudding-website/main/src/components/brand/avatar.webp';
 
